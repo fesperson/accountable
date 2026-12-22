@@ -2,12 +2,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { commandNames, firstTakenPort, isPortFree, nodeIsRecentEnough } from "./platform.mjs";
+import { commandNames, firstTakenPort, isPortFree, nodeIsRecentEnough, waitForReply } from "./platform.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dev = path.join(root, "scripts", "dev.mjs");
@@ -66,6 +67,22 @@ test("the port check finds a taken port", async () => {
   } finally {
     server.close();
   }
+});
+
+test("waiting for a server: true once it answers, false if it never does", async () => {
+  // A port the system gives out, so it can't clash with anything already running
+  const server = http.createServer((_req, res) => res.end("ok"));
+  await new Promise((resolve) => server.listen({ port: 0, host: "127.0.0.1" }, resolve));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  try {
+    assert.equal(await waitForReply(url, 2_000, 100), true);
+  } finally {
+    // fetch keeps its connection open, which would hold close() up for the server's keep-alive time
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+  // Nothing listens there now, so the wait gives up rather than going on as if it had started
+  assert.equal(await waitForReply(url, 600, 100), false);
 });
 
 test("every npm script works in Windows' command prompt too", () => {

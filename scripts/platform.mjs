@@ -30,3 +30,18 @@ export function nodeIsRecentEnough(version, major = 24) {
   const found = /^v?(\d+)\./.exec(version);
   return Boolean(found) && Number(found[1]) >= major;
 }
+
+/** Resolves true once `url` answers with a success, or false if it hasn't within `timeoutMs`. */
+export async function waitForReply(url, timeoutMs = 60_000, intervalMs = 250) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const reply = await fetch(url);
+      if (reply.ok) return true;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  return false;
+}

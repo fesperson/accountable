@@ -50,12 +50,16 @@ def test_unexpected_error_gives_a_general_message_and_no_data_in_the_log(
 
     monkeypatch.setattr(records, "organization_rows", broken)
     app = create_app(database_url, add_sample_data=False)
-    with TestClient(app, base_url="http://localhost:8000", headers={"Origin": ORIGIN}, raise_server_exceptions=False) as client:
+    # raise_server_exceptions stays on: if the error reached the server, which logs it with its traceback
+    # and message, this request would raise instead of returning the 500
+    with TestClient(app, base_url="http://localhost:8000", headers={"Origin": ORIGIN}) as client:
         with caplog.at_level(logging.INFO):
             reply = client.get("/api/organizations")
     assert reply.status_code == 500
     assert reply.json()["message"].startswith("Something went wrong on our side.")
     assert "Dana" not in reply.text
-    logged = "\n".join(r.getMessage() for r in caplog.records)
-    assert "RuntimeError" in logged
-    assert "Dana" not in logged and "harborlane" not in logged
+    assert reply.headers["x-frame-options"] == "DENY"
+    # caplog.text includes any traceback attached to a record, not only the message
+    assert "RuntimeError" in caplog.text
+    assert "Dana" not in caplog.text and "harborlane" not in caplog.text
+    assert all(r.exc_info is None for r in caplog.records)

@@ -4,7 +4,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commandNames, firstTakenPort, nodeIsRecentEnough } from "./platform.mjs";
+import { commandNames, firstTakenPort, nodeIsRecentEnough, waitForReply } from "./platform.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const names = commandNames();
@@ -112,35 +112,18 @@ process.on("SIGTERM", () => {
 
 start(names.uv, ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort), "--no-access-log"], "backend");
 
-async function waitForHealth() {
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
-    try {
-      const reply = await fetch(`http://127.0.0.1:${apiPort}/api/health`, { headers: { Host: "127.0.0.1" } });
-      if (reply.ok) return;
-    } catch {
-      // not up yet
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+if (!(await waitForReply(`http://127.0.0.1:${apiPort}/api/health`))) {
   shutdown();
   stop("The backend didn't start within a minute. See the messages above.");
 }
-await waitForHealth();
 
 // --bypass-lock: the port check above already stops a second copy on the same ports, and Vite's own
 // lock would stop the tests, which run their own copy on other ports beside this one
 start(names.npm, ["run", "dev", "-w", "frontend", "--", "--clearScreen", "false", "--bypass-lock"], "frontend");
 
-// Wait for Vite, then print the address
-const deadline = Date.now() + 60_000;
-while (Date.now() < deadline) {
-  try {
-    const reply = await fetch(`http://127.0.0.1:${frontendPort}/`);
-    if (reply.ok) break;
-  } catch {
-    // not up yet
-  }
-  await new Promise((resolve) => setTimeout(resolve, 250));
+// Wait for Vite, then print the address, and only if it answers
+if (!(await waitForReply(`http://127.0.0.1:${frontendPort}/`))) {
+  shutdown();
+  stop("The app's frontend didn't start within a minute. See the messages above.");
 }
 console.log(`\n  Accountable is running at http://localhost:${frontendPort}\n  Press Ctrl+C to stop it.\n`);

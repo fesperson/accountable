@@ -58,19 +58,23 @@ export function ActivityDialog({
   const submit = handleSubmit(async (values) => {
     setFormError(null);
     if (!values.occurred_at) return setError("occurred_at", { message: "Enter when it happened." });
-    const occurred = new Date(values.occurred_at);
-    const body: ActivityInput = {
-      type: values.type,
-      description: values.description,
-      occurred_at: occurred.toISOString(),
-      follow_up_date: values.follow_up_date || null,
-    };
+    const occurred_at = new Date(values.occurred_at).toISOString();
+    const follow_up_date = values.follow_up_date || null;
     try {
       if (activity) {
-        await change.mutateAsync({ id: activity.id, body });
-        toast("Activity saved");
+        // Only the fields that changed, so two tabs editing the same activity don't undo each other's other changes (spec section 5)
+        const changed: ActivityInput = {};
+        if (values.type !== activity.type) changed.type = values.type;
+        if (values.description !== activity.description) changed.description = values.description;
+        // Compared as the form shows it, to the minute, so an untouched time isn't sent back without its seconds
+        if (values.occurred_at !== localDateTime(new Date(activity.occurred_at))) changed.occurred_at = occurred_at;
+        if (follow_up_date !== activity.follow_up_date) changed.follow_up_date = follow_up_date;
+        if (Object.keys(changed).length > 0) {
+          await change.mutateAsync({ id: activity.id, body: changed });
+          toast("Activity saved");
+        }
       } else {
-        await log.mutateAsync({ ...owner, ...body });
+        await log.mutateAsync({ ...owner, type: values.type, description: values.description, occurred_at, follow_up_date });
         toast(`${TYPE_NAMES[values.type]} logged`);
       }
       onOpenChange(false);

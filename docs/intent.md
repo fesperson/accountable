@@ -80,3 +80,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 - Sign-in, several people sharing the same data, and a record of who did what are for a later intent.
 - Making Accountable available to people beyond the computer it runs on is for later too.
+
+## Possible future additions
+
+Not in the MVP. Each is for a later intent, once the MVP is released.
+
+- **An organization's timeline.** An organization's page shows everything that happened with it, newest first: the activities of its contacts, and the activities and stage changes of its deals, each naming its contact or deal.
+- **A new organization from the deal form.** While adding a deal, including from a pipeline column, a new organization can be added straight from the organization list, without leaving the form, and the deal carries on with it chosen.

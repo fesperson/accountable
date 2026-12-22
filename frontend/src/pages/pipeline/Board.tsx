@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { useQueryClient } from "@tanstack/react-query";
 import { keys } from "@/api/queries";
@@ -8,19 +8,42 @@ import { isOpen, STAGES } from "@/lib/stages";
 import { Column } from "./Column";
 import { applyMove, useMoveDeal } from "./useMoveDeal";
 
-interface PendingClose {
+/** A card dropped on Won or Lost, waiting for its actual close date (L7) */
+export interface PendingClose {
   id: number;
   name: string;
   stage: "won" | "lost";
   beforeId: number | null;
-  previous: Deal[];
 }
 
-/** The six columns. @hello-pangea/dnd is used only in this folder, so it can be replaced (C9). */
-export function Board({ deals, today, onAdd }: { deals: Deal[]; today: string; onAdd: (stage: Stage) => void }) {
+/**
+ * The deals as the board shows them: with a card waiting for its close date already in Won or Lost.
+ * It's laid over the list rather than written into the cache, so a refresh while the date dialog is
+ * open, such as when the window regains focus, can't send the card back (L8).
+ */
+export function withPending(deals: Deal[], pending: PendingClose | null, today: string): Deal[] {
+  return pending ? applyMove(deals, pending.id, { stage: pending.stage, before_id: pending.beforeId, actual_close_date: today }) : deals;
+}
+
+/**
+ * The six columns. @hello-pangea/dnd is used only in this folder, so it can be replaced (C9).
+ * `deals` already includes the pending card, if any (see `withPending`).
+ */
+export function Board({
+  deals,
+  today,
+  onAdd,
+  pending,
+  onPendingChange,
+}: {
+  deals: Deal[];
+  today: string;
+  onAdd: (stage: Stage) => void;
+  pending: PendingClose | null;
+  onPendingChange: (pending: PendingClose | null) => void;
+}) {
   const client = useQueryClient();
   const move = useMoveDeal();
-  const [pending, setPending] = useState<PendingClose | null>(null);
 
   // A column whose cards didn't change keeps the same list, so only the columns a move touched redraw (S2)
   const previousColumns = useRef<Record<Stage, Deal[]> | null>(null);
@@ -49,9 +72,7 @@ export function Board({ deals, today, onAdd }: { deals: Deal[]; today: string; o
 
     if (!isOpen(stage) && stage !== deal.stage) {
       // Won or Lost: the card lands at once, and the move is sent once the date is given (L7, L8)
-      const previous = client.getQueryData<Deal[]>(keys.deals) ?? deals;
-      client.setQueryData<Deal[]>(keys.deals, applyMove(previous, id, { stage, before_id: beforeId, actual_close_date: today }));
-      setPending({ id, name: deal.name, stage: stage as "won" | "lost", beforeId, previous });
+      onPendingChange({ id, name: deal.name, stage: stage as "won" | "lost", beforeId });
       return;
     }
     move.mutate({ id, move: { stage, before_id: beforeId } });
@@ -73,13 +94,15 @@ export function Board({ deals, today, onAdd }: { deals: Deal[]; today: string; o
           dealName={pending.name}
           today={today}
           onConfirm={(date) => {
-            move.mutate({ id: pending.id, move: { stage: pending.stage, before_id: pending.beforeId, actual_close_date: date }, restore: pending.previous });
-            setPending(null);
+            const step = { stage: pending.stage, before_id: pending.beforeId, actual_close_date: date };
+            // Into the cache before the overlay goes, so the card doesn't flick back for a moment
+            const previous = client.getQueryData<Deal[]>(keys.deals);
+            if (previous) client.setQueryData<Deal[]>(keys.deals, applyMove(previous, pending.id, step));
+            move.mutate({ id: pending.id, move: step, restore: previous });
+            onPendingChange(null);
           }}
-          onCancel={() => {
-            client.setQueryData(keys.deals, pending.previous);
-            setPending(null);
-          }}
+          // Cancelling only drops the overlay, so the card is back where the latest list has it
+          onCancel={() => onPendingChange(null)}
         />
       ) : null}
     </>

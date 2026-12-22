@@ -56,4 +56,27 @@ Choices made during the build:
 - With no sort chosen, a table is in order of its first column and that heading shows it, so one click reverses the order.
 - `AGENTS.md` now says to run `npm test` before finishing work, and what it runs. A deliberately failing test in each stage (pytest, Vitest, Node's tests, Playwright) was checked to fail `npm test`.
 - The dashboard and pipeline were compared with `docs/mockups/2-midnight-final.html` in Chrome at 1440 wide, measuring where each element lands and diffing the pixels with the app's date fixed at the mockup's (Dec 20, 2026). Fixes: the Open pipeline table's All open row has the mockup's 9 pixels under it and its label in 600, not bold, and its headings keep the mockup's 1 pixel of padding (together these had moved the lower panels up 10 pixels); the revenue axis labels end 10 pixels from the plot, not 16; the deals won baseline, month labels and bar width are the mockup's; the funnel's deal counts have the normal line height; screen titles such as Pipeline have no letter spacing; and the Done tick has the mockup's thinner stroke. The pipeline now matches pixel for pixel. What still differs on the dashboard: the call, email and note icons and the Done tick keep Lucide's shapes (spec section 9 names Lucide), and the bars sit half a pixel off where Recharts rounds.
-- `backend/app/records.py` holds the queries that list organizations, contacts and deals with their linked names and counts, since several routes need them. The plan didn't name this file.
+
+Files that differ from the plan's list in section 1, none changing behavior:
+
+- `components/Badges.tsx` holds the plan's `StageBadge`, `LateBadge` and `StatusBadge`; `components/States.tsx` holds `Loading`, `LoadError` and `EmptyState`.
+- Added: `components/RecordBand.tsx` (record pages' band and the website link), `RecordPage.tsx` (loading and not found for a record), `SidePanel.tsx`, `ActivityIcon.tsx`, `ui/field.tsx`, `lib/stages.ts`, `lib/utils.ts`, `pages/organizations/deleteText.ts`, the dashboard's `ChartTooltip.tsx`, `HoverTip.tsx` and `chartScale.ts`, `e2e/helpers/records.ts`, `scripts/speed.mjs` and `backend/app/records.py` (the queries that list organizations, contacts and deals with their linked names and counts, which several routes share).
+- `security.py` also sends `Referrer-Policy: no-referrer` and treats `PUT` as a change, beyond spec section 8. Both only tighten it.
+
+## After the review (`docs/REVIEW.md`), December 22
+
+Fixes:
+
+- **Unexpected errors no longer leak into the server's log** (Important). Starlette re-raises an error after an `Exception` handler replies, so uvicorn logged the whole traceback with the error's message, which can hold customer data. `UnexpectedErrors`, a middleware in `backend/app/errors.py`, now replies with the general 500 and stops the error there; the log has only its type and place. `test_errors.py` now keeps the test client's `raise_server_exceptions` on, so the test fails if an error ever reaches the server again, and checks the full log text, tracebacks included.
+- **A card dropped on Won or Lost stays there while the date dialog is open.** The waiting move is laid over the deals list (`withPending` in `Board.tsx`, held by `PipelinePage`) instead of written into the cache, so a refresh, such as when the window regains focus, can't send the card back. The band and the column figures count it where it was dropped. Checked by `pipeline.spec.ts`, which fails on the old code.
+- **Editing an activity sends only the fields that changed** (spec section 5), and an untouched time isn't sent back without its seconds. `ActivityDialog.test.tsx` checks it.
+- **`npm run dev` stops with a message if the frontend doesn't start**, instead of printing the address anyway. The wait is `waitForReply` in `scripts/platform.mjs`, tested in `dev.test.mjs`.
+
+Two features were built after the review, then rolled back to keep this release to the MVP as specified: an organization's timeline, and adding a new organization from the add deal form. They are listed under "Possible future additions" in `docs/intent.md`, for a later intent.
+
+A second pass over these fixes against `docs/REVIEW.md` found nothing Important. Its nits, all fixed:
+
+- `errors.py`: the 500's message, its logging and `UnexpectedErrors` are defined before `install()`, which uses them; the logging helper is private; and a comment says why `SecurityMiddleware` has to wrap `UnexpectedErrors`.
+- `ActivityDialog.tsx` decides between logging and editing once, not twice.
+- `dev.test.mjs`: `node:http` is imported with the other built-in modules, and the `waitForReply` test uses a port the system gives out, not a fixed one that something else could hold, and waits for its server to close.
+- This file: the list of files that differ from the plan moved out of this section, where it didn't belong, and `records.py` is described once, not twice.

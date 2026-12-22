@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger("accountable")
 
@@ -96,6 +97,46 @@ def validation_fields(errors: list[dict]) -> tuple[str, dict[str, str]]:
     return message, fields
 
 
+UNEXPECTED = "Something went wrong on our side. Try again, and if it keeps happening, restart Accountable."
+
+
+def _log_unexpected(exc: BaseException) -> None:
+    frame = traceback.extract_tb(exc.__traceback__)[-1] if exc.__traceback__ else None
+    place = f"{frame.filename}:{frame.lineno} in {frame.name}" if frame else "unknown place"
+    # Only the type and place: never the message or the traceback, which can hold customer data.
+    log.error("Unexpected %s at %s", type(exc).__name__, place)
+
+
+class UnexpectedErrors:
+    """Turns an unexpected error into the general 500 reply, and stops it there.
+
+    An `Exception` handler isn't enough: Starlette re-raises the error after the handler replies, and
+    the server then logs the whole traceback, error message included, which can hold customer data.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_tracking(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_tracking)
+        except Exception as exc:  # noqa: BLE001
+            _log_unexpected(exc)
+            if not started:
+                await JSONResponse(body(UNEXPECTED), status_code=500)(scope, receive, send)
+
+
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_request: Request, exc: ApiError) -> JSONResponse:
@@ -115,13 +156,5 @@ def install(app: FastAPI) -> None:
         message = messages.get(exc.status_code, "The request couldn't be completed.")
         return JSONResponse(body(message), status_code=exc.status_code)
 
-    @app.exception_handler(Exception)
-    async def _unexpected(_request: Request, exc: Exception) -> JSONResponse:
-        frame = traceback.extract_tb(exc.__traceback__)[-1] if exc.__traceback__ else None
-        place = f"{frame.filename}:{frame.lineno} in {frame.name}" if frame else "unknown place"
-        # Only the type and place: never the message, which can hold customer data.
-        log.error("Unexpected %s at %s", type(exc).__name__, place)
-        return JSONResponse(
-            body("Something went wrong on our side. Try again, and if it keeps happening, restart Accountable."),
-            status_code=500,
-        )
+    # main.py adds SecurityMiddleware after this, so it wraps this one and the 500 still gets its headers
+    app.add_middleware(UnexpectedErrors)

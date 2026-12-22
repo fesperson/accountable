@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDeals, useStages } from "@/api/queries";
 import type { Stage } from "@/api/types";
 import { Band, BandFigure, BandTitle, usePageTitle } from "@/components/Band";
@@ -7,15 +7,18 @@ import { boardFigures } from "@/lib/figures";
 import { localDate, money } from "@/lib/format";
 import { STAGES } from "@/lib/stages";
 import { DealDialog } from "../deals/DealDialog";
-import { Board } from "./Board";
+import { Board, type PendingClose, withPending } from "./Board";
 
 export function PipelinePage() {
   usePageTitle("Pipeline");
   const deals = useDeals();
   const stages = useStages();
   const [adding, setAdding] = useState<Stage | null>(null);
-  const top = deals.data ? boardFigures(deals.data) : null;
+  const [pending, setPending] = useState<PendingClose | null>(null);
   const today = stages.data?.today ?? localDate(new Date());
+  // A card waiting for its close date counts where it was dropped, in the columns and the band (P5)
+  const shown = useMemo(() => (deals.data ? withPending(deals.data, pending, today) : undefined), [deals.data, pending, today]);
+  const top = shown ? boardFigures(shown) : null;
 
   return (
     <div className="flex h-screen flex-col bg-page">
@@ -38,8 +41,8 @@ export function PipelinePage() {
       <main className="min-h-0 flex-1 px-6 pt-[18px] pb-[18px]">
         {deals.isError ? (
           <LoadError error={deals.error} onRetry={() => deals.refetch()} />
-        ) : deals.data ? (
-          <Board deals={deals.data} today={today} onAdd={setAdding} />
+        ) : shown ? (
+          <Board deals={shown} today={today} onAdd={setAdding} pending={pending} onPendingChange={setPending} />
         ) : (
           <div className="grid h-full grid-cols-6 gap-3" aria-busy="true" aria-label="Loading">
             {STAGES.map((s) => (

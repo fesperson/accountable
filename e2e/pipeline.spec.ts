@@ -119,6 +119,23 @@ test("dropping on Won asks for the date, and cancel puts the card back", async (
   expect((await dealByName(page, "Dockside office move")).stage).toBe("negotiation");
 });
 
+test("a refresh while the date dialog is open leaves the card where it was dropped", async ({ page }) => {
+  await mouseDrag(page, card(page, "Dockside office move"), dropZone(page, "won"));
+  const dialog = page.getByRole("dialog", { name: "When was it won?" });
+  await expect(dialog).toBeVisible();
+  await expect(count(page, "won")).toHaveText("36");
+  // Past the deals list's 5 seconds of freshness, then back to the window, as after looking up the date elsewhere
+  await page.waitForTimeout(5_500);
+  const refetched = page.waitForResponse((r) => r.url().endsWith("/api/deals") && r.request().method() === "GET");
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+  await refetched;
+  await expect(count(page, "won")).toHaveText("36");
+  await expect(count(page, "negotiation")).toHaveText("4");
+  await dialog.getByRole("button", { name: "Move to Won" }).click();
+  await expect.poll(async () => (await dealByName(page, "Dockside office move")).stage).toBe("won");
+  await expect(count(page, "won")).toHaveText("36");
+});
+
 test("dropping on Lost and giving the date moves it, and winning makes the main contact a customer", async ({ page }) => {
   await mouseDrag(page, card(page, "Records migration"), dropZone(page, "lost"));
   let dialog = page.getByRole("dialog", { name: "When was it lost?" });
@@ -170,7 +187,6 @@ test("a deal added from a column starts at that stage, at the top", async ({ pag
   await expect(cards(page, "proposal").first()).toContainText("50%");
   await expect(count(page, "proposal")).toHaveText("7");
 });
-
 
 test("a deal whose stage is changed on its page goes to the top of its new column", async ({ page }) => {
   await card(page, "Fleet tracking rollout").click();
