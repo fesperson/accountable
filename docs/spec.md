@@ -411,7 +411,7 @@ Everything is JSON under `/api`.
 | `GET /contacts/{id}/timeline`, `/deals/{id}/timeline` | Activities and stage changes, newest first |
 | `POST /activities`, `PATCH` and `DELETE /activities/{id}` | Log, edit, mark done, delete |
 | `GET /dashboard` | Every dashboard figure, the follow-ups and the recent activity |
-| `GET /stages` | Stages in order, with names and usual probabilities |
+| `GET /stages` | Stages in order, with names and usual probabilities, and today's date as the backend sees it |
 | `GET /health` | Tells the start command that the backend is ready |
 
 - Lists include what the delete dialogs need, such as the number of contacts, deals and activities.

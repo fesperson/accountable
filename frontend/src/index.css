@@ -1,0 +1,145 @@
+/* Fonts are served by the app itself, so it works offline (C8) */
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+/* The brand, and the only place colors are written. Values come from docs/spec.md section 4
+   and docs/mockups/2-midnight-final.html. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Brand */
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+
+  /* Surfaces */
+  --color-page: #e6eced; /* pale Sea Mist, below the band (C12) */
+  --color-light: #f0f4f5; /* deal cards, Done buttons, activity icons */
+  --color-add: #e1e9eb; /* Add deal buttons */
+  --color-grid: #1f4f5f; /* chart grid lines on Midnight */
+
+  /* Text */
+  --color-ink: #073b4c;
+  --color-soft: #47656f;
+  --color-outline: #5b7680;
+
+  /* Darker shades for small text and labels (C2) */
+  --color-green-text: #067a5c;
+  --color-cerulean-dark: #0e7090;
+  --color-raspberry-dark: #c2224a;
+  --color-marigold-text: #8a5a00;
+  --color-coral-text: #a8452a;
+
+  /* Stages (C1) */
+  --color-stage-new: #06d6a0;
+  --color-stage-qualified: #ffc145;
+  --color-stage-proposal: #f78c6b;
+  --color-stage-negotiation: #118ab2;
+  --color-stage-negotiation-head: #0e7090;
+  --color-stage-won: #073b4c;
+  --color-stage-lost: #5b7680;
+
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 22px;
+  --radius-column: 16px;
+  --radius-card: 11px;
+  --radius-button: 9px;
+
+  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.08), 0 6px 20px rgba(7, 59, 76, 0.07);
+  --shadow-dialog: 0 10px 40px rgba(7, 59, 76, 0.25);
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+  }
+  body {
+    font: 15px/1.45 var(--font-sans);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .band :focus-visible {
+    outline-color: var(--color-green);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #b9c8cd transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+  }
+}

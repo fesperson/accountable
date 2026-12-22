@@ -1,0 +1,23 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "uv run pytest && npm run test -w frontend && node --test scripts/ && playwright test",
+    "seed": "uv run python -m app.cli seed",
+    "empty": "uv run python -m app.cli empty",
+    "test:speed": "node scripts/speed.mjs",
+    "audit": "npm audit --audit-level=high && uv run pip-audit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

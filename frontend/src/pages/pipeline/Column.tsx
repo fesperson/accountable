@@ -1,0 +1,72 @@
+import { memo } from "react";
+import { Draggable, Droppable } from "@hello-pangea/dnd";
+import { Plus } from "lucide-react";
+import type { Deal, Stage } from "@/api/types";
+import { columnFigures } from "@/lib/figures";
+import { money, plural } from "@/lib/format";
+import { STAGE_NAMES, STAGE_STYLE } from "@/lib/stages";
+import { DealCard } from "./DealCard";
+
+const Cards = memo(function Cards({ deals }: { deals: Deal[] }) {
+  return deals.map((deal, index) => (
+    <Draggable key={deal.id} draggableId={String(deal.id)} index={index}>
+      {(provided, snapshot) => <DealCard deal={deal} provided={provided} snapshot={snapshot} />}
+    </Draggable>
+  ));
+});
+
+/** One stage: a heading in its color with count, Total and Expected, an Add deal button, then the cards (P1, P4, P6). */
+export const Column = memo(function Column({ stage, deals, onAdd }: { stage: Stage; deals: Deal[]; onAdd: (stage: Stage) => void }) {
+  const f = columnFigures(deals, stage);
+  const style = STAGE_STYLE[stage];
+  return (
+    <section
+      className="flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-column)] bg-white shadow-panel"
+      aria-label={`${STAGE_NAMES[stage]}, ${plural(f.count, "deal")}`}
+      data-testid={`column-${stage}`}
+    >
+      <div className="px-3.5 pt-3 pb-[11px]" style={{ background: style.head, color: style.onHead }} data-testid="column-heading">
+        <h2 className="flex items-baseline justify-between text-[16px]">
+          {STAGE_NAMES[stage]}
+          <span className="num text-[13.5px] font-medium" data-testid="column-count" aria-label={plural(f.count, "deal")}>
+            {f.count}
+          </span>
+        </h2>
+        <div className="mt-[7px] text-[13px] leading-[1.55]">
+          <div className="flex justify-between">
+            Total<span className="num font-semibold" data-testid="column-total">{money(f.totalCents)}</span>
+          </div>
+          <div className="flex justify-between">
+            Expected<span className="num font-semibold" data-testid="column-expected">{money(f.expectedCents)}</span>
+          </div>
+        </div>
+      </div>
+      {/* The button's row and the list keep the same space on both sides, so the button and cards line up, centered */}
+      <div className="overflow-hidden px-2 pt-2.5 [scrollbar-gutter:stable_both-edges]">
+        <button
+          type="button"
+          onClick={() => onAdd(stage)}
+          className="flex w-full cursor-pointer items-center justify-center gap-[5px] rounded-[var(--radius-button)] bg-add p-2 text-[13.5px] font-semibold hover:bg-green"
+          aria-label={`Add deal to ${STAGE_NAMES[stage]}`}
+          data-testid="add-deal"
+        >
+          <Plus size={16} aria-hidden />
+          Add deal
+        </button>
+      </div>
+      <Droppable droppableId={stage}>
+        {(provided, snapshot) => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={`thin-scroll min-h-[60px] flex-1 overflow-y-auto px-2 pt-2.5 pb-1 [scrollbar-gutter:stable_both-edges] ${snapshot.isDraggingOver ? "bg-[#f7f9fa]" : ""}`}
+            data-testid="column-list"
+          >
+            <Cards deals={deals} />
+            {provided.placeholder}
+          </div>
+        )}
+      </Droppable>
+    </section>
+  );
+});
