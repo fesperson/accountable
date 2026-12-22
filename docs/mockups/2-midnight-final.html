@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup 2: Midnight, final</title>
+<!-- Idea: the year's sales are the opening scene. One wide revenue line on a Midnight band, with deals won under the same months. Everything below stays light and quiet.
+     Final version, the one the build follows: everything below the band is white, panels have a very soft shadow, and deal cards and buttons sit centered in their columns. -->
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<style>
+/* Shared by all three mockups */
+*{box-sizing:border-box;margin:0}
+:root{
+  --page:#F0F4F5;--panel:#fff;--ink:#073B4C;--soft:#47656F;--mist:#CDD8DB;--outline:#5B7680;
+  --green:#06D6A0;--marigold:#FFC145;--coral:#F78C6B;--cerulean:#118AB2;--raspberry:#EF476F;
+  --green-text:#067A5C;--cerulean-dark:#0E7090;--raspberry-dark:#C2224A;
+  --sans:"Instrument Sans",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+html{background:var(--page)}
+body{font:15px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;line-height:1.2}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+ul{list-style:none;padding:0}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--mono)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--cerulean);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.late{display:inline-block;background:var(--raspberry-dark);color:#fff;font:600 11.5px/1 var(--sans);letter-spacing:0;padding:4px 7px;border-radius:6px}
+.overdue{color:var(--raspberry-dark)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .1s;white-space:nowrap;box-shadow:0 0 0 2px #fff}
+#tip b{font-family:var(--mono);font-weight:600;display:block}
+.list{overflow-y:auto;scrollbar-gutter:stable;min-height:60px;flex:1;scrollbar-width:thin;scrollbar-color:#b9c8cd transparent}
+.card{cursor:grab;user-select:none}
+.card.dragging{opacity:.35}
+.slot{height:4px;border-radius:2px;background:var(--ink);margin:2px 4px 8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Mockup 2 */
+.band{background:var(--ink);color:#fff;padding:0 40px}
+header{display:flex;align-items:center;height:72px}
+.name{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-right:auto}
+nav{display:flex;gap:28px}
+nav>*{font-weight:500;color:var(--mist);padding:6px 0}
+nav a[aria-current]{color:var(--green);font-weight:600}
+.band :focus-visible{outline-color:var(--green)}
+/* Final: below the band is a pale Sea Mist (half Sea Mist, half white), so the white panels and light deal cards stand out */
+html,main{background:#E6ECED}
+main{padding:0 40px 40px}
+.opening{font:400 46px/1.1 var(--serif);letter-spacing:-.01em;padding:18px 0 26px}
+.scene{display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;padding-bottom:34px}
+.figs{display:grid;gap:22px;align-content:space-between}
+.figs dt{color:var(--mist);font-weight:500}
+.figs dd.v{font:600 29px/1.25 var(--mono);letter-spacing:-.045em}
+.figs dd.s{color:var(--mist);font-size:13.5px}
+.figs .hot{display:inline-block;background:var(--raspberry-dark);border-radius:10px;padding:0 13px;margin:2px 0 3px}
+.ct{font-size:15px;font-weight:600}
+#line{margin-bottom:20px}
+#bars{margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.panel{background:#fff;border-radius:22px;padding:28px 30px;box-shadow:0 1px 3px rgba(7,59,76,.08),0 6px 20px rgba(7,59,76,.07)}
+.panel h2{font-size:21px;letter-spacing:-.015em}
+.sub{color:var(--soft);margin-top:3px}
+.meter{display:flex;gap:2px;margin:24px 0 20px}
+.meter i{height:28px;border-radius:4px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;color:var(--soft);font-size:13.5px;text-align:right;padding-bottom:6px}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--sans);font-weight:600}
+td:first-child i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:10px;vertical-align:-2px}
+tfoot td{font-weight:700;padding-top:14px}
+.fn{display:grid;grid-template-columns:110px 1fr 118px;margin-top:22px;align-items:center}
+.fn>div{display:grid;grid-auto-rows:54px;align-items:center}
+.fn .l{font-weight:600}
+.fn .l small{display:block;font:400 13px var(--sans);color:var(--soft)}
+.fn .v{text-align:right;font-family:var(--mono);font-weight:600}
+#fu ul{margin-top:14px}
+#fu li{display:grid;grid-template-columns:126px 1fr auto;gap:14px;align-items:center;padding:10px 0}
+#fu .w{font-weight:600;font-size:14px}
+#fu p{font-weight:500;line-height:1.3}
+#fu small{font-size:13.5px;color:var(--soft)}
+.done{display:flex;align-items:center;gap:5px;background:var(--page);font-weight:600;font-size:13.5px;border-radius:20px;padding:7px 14px 7px 10px}
+.done:hover{background:var(--green)}
+.more{margin-top:10px;color:var(--green-text);font-weight:600;padding:0}
+#ac ul{margin-top:16px;display:grid;gap:17px}
+#ac li{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:center;color:var(--soft);font-size:13.5px;line-height:1.35}
+#ac li>span{width:38px;height:38px;border-radius:50%;background:var(--page);display:grid;place-items:center;color:var(--ink)}
+#ac li.stage>span{background:var(--ink);color:#fff}
+#ac p{color:var(--ink);font-weight:500;font-size:15px}
+/* Pipeline */
+/* The board sits on white, so only the deal cards are light */
+[data-screen=pipeline]{height:100vh;display:flex;flex-direction:column;background:#E6ECED}
+[data-screen=pipeline] main{flex:1;min-height:0;padding:0 24px 18px}
+[data-screen=pipeline] .band{padding:0 24px}
+#pipeline{height:100%}
+.bar{display:flex;align-items:flex-end;gap:48px;padding:4px 0 26px}
+.bar h1{font:400 46px/1 var(--serif);margin-right:auto}
+.bar dt{color:var(--mist);font-weight:500;font-size:14px}
+.bar dd{font:600 29px/1.2 var(--mono);letter-spacing:-.045em}
+#board{height:100%;padding-top:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.col{display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(7,59,76,.08),0 6px 20px rgba(7,59,76,.07)}
+/* Column heading laid out as in mockup 1: name and count, then Total and Expected, then a full-width Add deal button */
+.hd{padding:12px 14px 11px}
+.hd h2{font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.hd h2 .num{font-size:13.5px;font-weight:500}
+.tot{font-size:13px;margin-top:7px;line-height:1.55}
+.tot div{display:flex;justify-content:space-between}
+.tot .num{font-weight:600}
+/* The button's row and the list have the same space on both sides, with or without a visible scrollbar, so the button and the cards are centered and line up */
+.addrow{overflow:hidden;scrollbar-gutter:stable both-edges;padding:10px 8px 0}
+.add{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:8px;border-radius:9px;background:#E1E9EB;font-weight:600;font-size:13.5px}
+.add:hover{background:var(--green)}
+.list{padding:10px 8px 4px;scrollbar-gutter:stable both-edges}
+.card{background:var(--page);border-radius:11px;padding:12px;margin-bottom:8px}
+.card h3{font-size:14.5px;line-height:1.25}
+.card p{font-size:13px;color:var(--soft);margin:2px 0 10px;line-height:1.3}
+.card .r{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;min-height:20px;color:var(--soft)}
+.card .r b{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<div class="band">
+  <header><a class="name" href="#dashboard">Accountable</a><nav aria-label="Sections"></nav></header>
+  <div id="top-dashboard">
+    <h1 class="opening"></h1>
+    <div class="scene">
+      <dl class="figs"></dl>
+      <div><h2 class="ct">Revenue won by month</h2><div id="line"></div><h2 class="ct">Deals won by month</h2><div id="bars"></div></div>
+    </div>
+  </div>
+  <div id="top-pipeline" class="bar" hidden><h1>Pipeline</h1><dl><dt>Open pipeline</dt><dd id="t1"></dd></dl><dl><dt>Expected revenue</dt><dd id="t2"></dd></dl></div>
+</div>
+<main>
+  <section id="dashboard">
+    <div class="two">
+      <div class="panel"><h2>Open pipeline</h2><p class="sub">Each stage's share of the total value</p><div class="meter"></div><table></table></div>
+      <div class="panel"><h2>Sales funnel</h2><p class="sub">Value of deals that reached each stage</p><div class="fn"></div></div>
+      <div class="panel" id="fu"><h2>Follow-ups</h2><div></div></div>
+      <div class="panel" id="ac"><h2>Recent activity</h2><ul></ul></div>
+    </div>
+  </section>
+  <section id="pipeline" hidden><div id="board"></div></section>
+</main>
+<script>
+/* Shared by all three mockups: sample data, sums, charts and dragging. Companies are invented. */
+const TODAY = new Date(2026, 11, 20);
+const STAGES = [
+  {id:'new',  name:'New',         color:'#06D6A0', head:'#06D6A0', on:'#073B4C', prob:10},
+  {id:'qual', name:'Qualified',   color:'#FFC145', head:'#FFC145', on:'#073B4C', prob:25},
+  {id:'prop', name:'Proposal',    color:'#F78C6B', head:'#F78C6B', on:'#073B4C', prob:50},
+  {id:'nego', name:'Negotiation', color:'#118AB2', head:'#0E7090', on:'#FFFFFF', prob:75},
+  {id:'won',  name:'Won',         color:'#073B4C', head:'#073B4C', on:'#FFFFFF', prob:100},
+  {id:'lost', name:'Lost',        color:'#5B7680', head:'#5B7680', on:'#FFFFFF', prob:0}];
+const OPEN = STAGES.slice(0, 4);
+const day = n => new Date(2026, 11, 20 + n);
+
+// Open deals: stage, deal, organization, value, days until the expected close, probability if set by hand
+const DEALS = [
+  ['new','Fleet tracking rollout','Harbor Lane Freight',64000,68],
+  ['new','Patient check-in kiosks','Fernbank Clinics',38500,82],
+  ['new','Support contract 2027','Redmill Packaging',18000,41],
+  ['new','Booking system upgrade','Larkspur Hotels',52000,75,20],
+  ['new','Classroom network refresh','Oakhollow Schools',46000,90],
+  ['new','Stock control setup','Granary Row Market',21500,-4],
+  ['new','Card payments switch','Lowell Street Bakery',7800,33],
+  ['qual','Warehouse scanners','Stonebridge Logistics',58000,47],
+  ['qual','Records migration','Northgate Veterinary',24500,29],
+  ['qual','Tap room point of sale','Saltmarsh Brewing',16800,-9],
+  ['qual','Branch network refresh','Cedar Row Credit Union',83000,64],
+  ['qual','Design studio storage','Bluestem Architects',31000,38,35],
+  ['qual','Harvest planning tools','Meadowlark Farms',27500,55],
+  ['prop','Robot cell monitoring','Kestrel Robotics',96000,36],
+  ['prop','Site safety tablets','Quarry Road Builders',34000,-6],
+  ['prop','Guest Wi-Fi, 6 sites','Larkspur Hotels',47500,24],
+  ['prop','Case files archive','Juniper Vale Legal',28000,18,60],
+  ['prop','Cold chain sensors','Copperfield Foods',61000,44],
+  ['prop','Care rota system','Maple Court Care',39500,31],
+  ['nego','Dockside office move','Tidewell Marine',72000,11],
+  ['nego','Annual service plan','Pinecrest Dental Group',26000,8,85],
+  ['nego','Production line dashboards','Ironwood Fabrication',88000,16],
+  ['nego','Online trade orders','Silverline Textiles',43500,-2],
+  ['nego','Trip planning portal','Windrose Travel',35000,22]
+].map(([stage,name,org,value,d,p]) => ({stage,name,org,value,expected:day(d),prob:p ?? STAGES.find(s => s.id === stage).prob}));
+
+// Won deals: month (0 is January), day, deal, organization, value
+[[11,17,'Delivery routing','Harbor Lane Freight',54000],[11,10,'Reception screens','Brightwater Spas',19500],[11,3,'Oven line sensors','Copperfield Foods',45000],
+ [10,25,'Office network','Juniper Vale Legal',38000],[10,18,'Barcode labels','Redmill Packaging',22500],[10,12,'Reservations link','Windrose Travel',31000],[10,4,'Yard cameras','Stonebridge Logistics',50500],
+ [9,29,'Loan desk tablets','Cedar Row Credit Union',41000],[9,22,'Site plans viewer','Bluestem Architects',17500],[9,16,'Welding bay monitors','Ironwood Fabrication',36000],[9,9,'Brew log system','Saltmarsh Brewing',12000],[9,2,'Parts catalogue','Kestrel Robotics',28500],
+ [8,24,'Clinic phones','Fernbank Clinics',26500],[8,15,'Showroom displays','Ashgrove Interiors',18000],[8,7,'Room controls','Larkspur Hotels',44000],
+ [7,27,'Crop records','Meadowlark Farms',15500],[7,19,'Tender tracker','Quarry Road Builders',29000],[7,6,'Parent portal','Oakhollow Schools',34000],
+ [6,30,'Berth scheduling','Tidewell Marine',47000],[6,21,'Fabric stock count','Silverline Textiles',21000],[6,14,'Shelf pricing','Granary Row Market',16500],[6,8,'X-ray storage','Pinecrest Dental Group',24000],
+ [5,26,'Nurse call upgrade','Maple Court Care',32500],[5,11,'Van trackers','Stonebridge Logistics',25500],
+ [4,28,'Pet records','Northgate Veterinary',19000],[4,17,'Packing line scales','Redmill Packaging',36500],[4,5,'Order screens','Lowell Street Bakery',8500],
+ [3,22,'Legal document store','Juniper Vale Legal',27000],[3,9,'Pallet counting','Harbor Lane Freight',22000],
+ [2,27,'Treatment diary','Brightwater Spas',14500],[2,18,'Robot arm alerts','Kestrel Robotics',39000],[2,4,'Allergen labels','Copperfield Foods',17500],
+ [1,12,'Member kiosks','Cedar Row Credit Union',33000],
+ [0,26,'Drawing archive','Bluestem Architects',18500],[0,14,'Tour quotes','Windrose Travel',24500]
+].forEach(([m,d,name,org,value]) => DEALS.push({stage:'won',name,org,value,prob:100,expected:new Date(2026,m,d),actual:new Date(2026,m,d)}));
+
+// Lost deals: the last open stage each one was at, then month, day, deal, organization, value
+[['prop',11,8,'Conveyor sensors','Redmill Packaging',42000],['nego',10,20,'Lobby screens','Larkspur Hotels',23500],['qual',10,6,'Staff rota app','Lowell Street Bakery',6500],
+ ['prop',9,14,'Library catalogue','Oakhollow Schools',28000],['new',8,29,'Print server','Ashgrove Interiors',9000],['qual',8,3,'Mooring sensors','Tidewell Marine',37000],
+ ['prop',6,17,'Loyalty cards','Granary Row Market',19500],['nego',5,19,'Cutting room cameras','Silverline Textiles',31500],['qual',4,9,'Grain store alarms','Meadowlark Farms',14000],
+ ['prop',3,2,'Welding training','Ironwood Fabrication',26000],['new',1,23,'Spa music system','Brightwater Spas',5500]
+].forEach(([reached,m,d,name,org,value]) => DEALS.push({stage:'lost',reached,name,org,value,prob:0,expected:new Date(2026,m,d),actual:new Date(2026,m,d)}));
+DEALS.forEach((d, i) => d.id = i + 1);
+
+// Follow-ups: type, description, organization, days from today
+const FOLLOWUPS = [
+  ['call','Call back about the revised site safety quote','Quarry Road Builders',-6],
+  ['email','Send the signed order form for the trade portal','Silverline Textiles',-4],
+  ['call','Check whether the tap room dates have moved','Saltmarsh Brewing',-3],
+  ['note','Confirm the shelf count with the store manager','Granary Row Market',-1],
+  ['call','Agree the service plan start date','Pinecrest Dental Group',0],
+  ['email','Send office move floor plans','Tidewell Marine',0],
+  ['call','Walk through the archive proposal','Juniper Vale Legal',1],
+  ['email','Share pricing for six hotel sites','Larkspur Hotels',2],
+  ['call','Review dashboard layout with the plant lead','Ironwood Fabrication',3],
+  ['note','Prepare the branch survey','Cedar Row Credit Union',8],
+  ['email','Send sensor trial results','Copperfield Foods',9],
+  ['call','Plan the scanner pilot','Stonebridge Logistics',10],
+  ['call','Discuss the rota system contract','Maple Court Care',11],
+  ['email','Follow up on the portal demo','Windrose Travel',13]
+].map(([type,text,org,n]) => ({type,text,org,n}));
+const ACTIVITY = [
+  ['stage','Moved from Proposal to Negotiation','Online trade orders','Today, 9:40 AM'],
+  ['call','Went through the floor plan changes','Dockside office move','Yesterday, 4:15 PM'],
+  ['email','Sent pricing for three storage options','Design studio storage','Yesterday, 11:05 AM'],
+  ['stage','Moved from Qualified to Proposal','Care rota system','Dec 18, 2026'],
+  ['note','Plant lead wants hourly figures, not daily','Production line dashboards','Dec 18, 2026'],
+  ['stage','Moved from Negotiation to Won','Delivery routing','Dec 17, 2026'],
+  ['call','Agreed a two-week sensor trial','Cold chain sensors','Dec 17, 2026'],
+  ['email','Sent the service plan for signature','Annual service plan','Dec 16, 2026'],
+  ['stage','Moved from New to Qualified','Records migration','Dec 15, 2026'],
+  ['note','Budget is approved from January','Robot cell monitoring','Dec 15, 2026']
+].map(([type,text,on,when]) => ({type,text,on,when}));
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const date = d => d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const isOpen = d => OPEN.some(s => s.id === d.stage);
+const isLate = d => isOpen(d) && d.expected < TODAY;
+const closeDate = d => isOpen(d) ? d.expected : d.actual;
+const value = a => sum(a, d => d.value), expected = a => sum(a, d => d.value * d.prob) / 100;
+const inStage = id => DEALS.filter(d => d.stage === id);
+const deals = n => n + (n === 1 ? ' deal' : ' deals');
+const relative = n => n < -1 ? -n + ' days overdue' : n === -1 ? '1 day overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days';
+const midSentence = s => s.replace(/^(Today|Yesterday)/, w => w.toLowerCase());
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ICON = {
+  call:'<path d="M6 3h3l1.5 4.5L8.5 9a11 11 0 0 0 6.5 6.5l1.5-2L21 15v3a3 3 0 0 1-3.2 3A16 16 0 0 1 3 6.2 3 3 0 0 1 6 3z"/>',
+  email:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+  note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>',
+  stage:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="10" rx="1.5"/><path d="M10.5 9h3"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>', plus:'<path d="M12 5v14M5 12h14"/>'};
+const icon = (n, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+function figures() {
+  const open = DEALS.filter(isOpen), won = inStage('won');
+  const byMonth = MONTHS.map((name, m) => { const w = won.filter(d => d.actual.getMonth() === m); return {name, revenue:value(w), count:w.length}; });
+  const rank = d => d.stage === 'won' ? 4 : OPEN.findIndex(s => s.id === (d.stage === 'lost' ? d.reached : d.stage));
+  return {open:value(open), expected:expected(open), openCount:open.length, late:open.filter(isLate).length, byMonth,
+    month:byMonth[11], last:byMonth[10], overdue:FOLLOWUPS.filter(f => f.n < 0).length, dueToday:FOLLOWUPS.filter(f => f.n === 0).length,
+    stages:OPEN.map(s => ({...s, count:inStage(s.id).length, value:value(inStage(s.id)), expected:expected(inStage(s.id))})),
+    funnel:STAGES.slice(0, 5).map((s, i) => { const r = DEALS.filter(d => rank(d) >= i); return {...s, count:r.length, value:value(r)}; })};
+}
+
+/* Tooltip, for anything with data-tip */
+const tip = document.createElement('div'); tip.id = 'tip'; document.body.append(tip);
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest?.('[data-tip]');
+  tip.style.opacity = t ? 1 : 0;
+  if (!t) return;
+  tip.innerHTML = t.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 10) + 'px';
+});
+
+/* Charts. Colors and sizes come from each mockup. */
+function lineChart(el, data, o) {
+  const W = el.clientWidth, H = o.height, L = o.left ?? 48, R = o.right ?? 16, T = 30, B = o.axis === false ? 8 : 26;
+  const max = Math.max(50000, Math.ceil(Math.max(...data.map(d => d.revenue)) / 50000) * 50000), ticks = [];
+  for (let t = 0; t <= max; t += 50000) ticks.push(t);
+  const step = (W - L - R) / 12, x = i => L + step * (i + .5), y = v => H - B - (H - T - B) * v / max;
+  const pts = data.map((d, i) => [x(i), y(d.revenue)]), path = 'M' + pts.map(p => p.join()).join('L');
+  const best = data.reduce((b, d, i) => d.revenue > data[b].revenue ? i : b, 0);
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue won in each of the last 12 months">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${o.grid}"/><text x="${L - 10}" y="${y(t) + 4}" text-anchor="end" font-size="11.5" fill="${o.soft}">${t ? '$' + t / 1000 + 'K' : '$0'}</text>`).join('')}
+    <path d="${path}L${x(11)},${y(0)}L${x(0)},${y(0)}Z" fill="${o.color}" opacity="${o.wash ?? .1}"/>
+    <path d="${path}" fill="none" stroke="${o.color}" stroke-width="${o.width ?? 2.5}" stroke-linejoin="round" stroke-linecap="round"/>
+    ${[...new Set([best, 11])].map(i => `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="5.5" fill="${o.color}" stroke="${o.surface}" stroke-width="2"/>`).join('')}
+    <text x="${pts[best][0]}" y="${pts[best][1] - 13}" text-anchor="middle" font-size="13" font-weight="600" fill="${o.ink}">${usd(data[best].revenue)}</text>
+    ${o.endLabel && best !== 11 ? `<text x="${pts[11][0] + 14}" y="${pts[11][1] + 5}" font-size="13" font-weight="600" fill="${o.ink}">${usd(data[11].revenue)}</text>` : ''}
+    ${o.axis === false ? '' : data.map((d, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="${o.soft}">${d.name}</text>`).join('')}
+    ${data.map((d, i) => `<rect x="${x(i) - step / 2}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent" data-tip="${d.name} 2026<b>${usd(d.revenue)}</b>"/>`).join('')}</svg>`;
+}
+function barChart(el, data, o) {
+  const W = el.clientWidth, H = o.height, L = o.left ?? 4, R = o.right ?? 4, T = 22, B = 26, max = Math.max(5, ...data.map(d => d.count));
+  const step = (W - L - R) / 12, bw = Math.min(24, step * .62), y = v => H - B - (H - T - B) * v / max;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Deals won in each of the last 12 months">
+    <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="${o.grid}"/>
+    ${data.map((d, i) => { const cx = L + step * (i + .5), h = y(0) - y(d.count), r = Math.min(4, h);
+      return `<g data-tip="${d.name} 2026<b>${deals(d.count)} won</b>"><rect x="${cx - step / 2}" y="0" width="${step}" height="${H - B}" fill="transparent"/>
+      ${h ? `<path d="M${cx - bw / 2},${y(0)}v${-(h - r)}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r}z" fill="${o.color}"/>` : ''}
+      <text x="${cx}" y="${y(d.count) - 7}" text-anchor="middle" font-size="12" font-weight="600" fill="${o.ink}">${d.count}</text>
+      <text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="${o.soft}">${d.name}</text></g>`; }).join('')}</svg>`;
+}
+
+/* Follow-ups: the first 8 show, and Done removes one */
+let allFollowups = false;
+function followups(el, row) {
+  const shown = allFollowups ? FOLLOWUPS : FOLLOWUPS.slice(0, 8), more = FOLLOWUPS.length - shown.length;
+  el.innerHTML = `<ul>${shown.map((f, i) => `<li>${row(f)}<button class="done" data-done="${i}" aria-label="Mark done: ${f.text}">${icon('check', 16)}Done</button></li>`).join('')}</ul>${more > 0 ? `<button class="more">Show ${more} more</button>` : ''}`;
+  el.onclick = e => {
+    const b = e.target.closest('[data-done]');
+    if (b) { FOLLOWUPS.splice(+b.dataset.done, 1); showDashboard(); }
+    if (e.target.closest('.more')) { allFollowups = true; showDashboard(); }
+  };
+}
+
+/* Board: cards drag between and within columns, and the figures follow.
+   The real app also asks for the actual close date when a card lands in Won or Lost. */
+function board(el, column, after) {
+  const draw = () => {
+    const tops = $$('.list', el).map(l => l.scrollTop);
+    el.innerHTML = STAGES.map(s => column(s, inStage(s.id))).join('');
+    $$('.list', el).forEach((l, i) => l.scrollTop = tops[i] || 0);
+    after();
+  };
+  let held = null;
+  const slot = document.createElement('div'); slot.className = 'slot';
+  el.ondragstart = e => {
+    const c = e.target.closest('.card'); if (!c) return;
+    held = c; e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => c.classList.add('dragging'));
+  };
+  el.ondragover = e => {
+    const list = e.target.closest('[data-stage]')?.querySelector('.list'); if (!list || !held) return;
+    e.preventDefault();
+    list.insertBefore(slot, $$('.card', list).find(c => { const b = c.getBoundingClientRect(); return c !== held && e.clientY < b.top + b.height / 2; }) || null);
+  };
+  el.ondrop = e => {
+    if (!held || !slot.parentNode) return;
+    e.preventDefault();
+    const stage = slot.closest('[data-stage]').dataset.stage;
+    let next = slot.nextElementSibling; if (next === held) next = next.nextElementSibling;
+    const d = DEALS.splice(DEALS.findIndex(x => x.id == held.dataset.id), 1)[0];
+    if (d.stage !== stage) {
+      if (stage === 'lost') d.reached = isOpen(d) ? d.stage : 'nego';
+      d.stage = stage; d.prob = STAGES.find(s => s.id === stage).prob; d.actual = isOpen(d) ? null : TODAY;
+    }
+    DEALS.splice(next ? DEALS.findIndex(x => x.id == next.dataset.id) : DEALS.length, 0, d);
+    held = null; slot.remove(); draw();
+  };
+  el.ondragend = () => { slot.remove(); held?.classList.remove('dragging'); held = null; };
+  draw();
+}
+
+/* Top bar and switching between the two screens */
+const NAV = ['Dashboard','Organizations','Contacts','Deals','Pipeline'];
+function show() {
+  const pipeline = location.hash === '#pipeline';
+  $('#dashboard').hidden = pipeline; $('#pipeline').hidden = !pipeline;
+  document.body.dataset.screen = pipeline ? 'pipeline' : 'dashboard';
+  $('nav').innerHTML = NAV.map(n => n === 'Dashboard' || n === 'Pipeline'
+    ? `<a href="#${n.toLowerCase()}" ${(n === 'Pipeline') === pipeline ? 'aria-current="page"' : ''}>${n}</a>`
+    : `<span title="Not part of this mockup">${n}</span>`).join('');
+  pipeline ? showPipeline() : showDashboard();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+addEventListener('resize', () => { if (location.hash !== '#pipeline') showDashboard(); });
+document.fonts.ready.then(show);
+
+/* Mockup 2 */
+function showDashboard() {
+  const f = figures(); $('#top-dashboard').hidden = false; $('#top-pipeline').hidden = true;
+  $('.opening').textContent = `${usd(sum(f.byMonth, m => m.revenue))} won in the last 12 months.`;
+  $('.figs').innerHTML = [
+    ['Open pipeline', usd(f.open), `${deals(f.openCount)}, ${f.late} late`], ['Expected revenue', usd(f.expected), 'Value times probability'],
+    ['Won this month', usd(f.month.revenue), `${deals(f.month.count)}. November was ${usd(f.last.revenue)}`], ['Follow-ups overdue', f.overdue, `${f.dueToday} more due today`]
+  ].map(([l, v, s], i) => `<div><dt>${l}</dt><dd class="v ${i === 3 && f.overdue ? 'hot' : ''}">${v}</dd><dd class="s">${s}</dd></div>`).join('');
+  lineChart($('#line'), f.byMonth, {height:262, axis:false, right:84, endLabel:true, width:3, wash:.14, color:'#06D6A0', ink:'#fff', soft:'#CDD8DB', grid:'#1F4F5F', surface:'#073B4C'});
+  barChart($('#bars'), f.byMonth, {height:128, left:48, right:84, color:'#CDD8DB', ink:'#fff', soft:'#CDD8DB', grid:'#47656F'});
+  $('.meter').innerHTML = f.stages.map(s => `<i style="flex:${s.value};background:${s.color}" data-tip="${s.name}<b>${usd(s.value)}</b>"></i>`).join('');
+  $('table').innerHTML = `<thead><tr><th>Stage</th><th>Deals</th><th>Total value</th><th>Expected</th></tr></thead><tbody>${f.stages.map(s => `<tr><td><i style="background:${s.color}"></i>${s.name}</td><td>${s.count}</td><td>${usd(s.value)}</td><td>${usd(s.expected)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>All open</td><td>${f.openCount}</td><td>${usd(f.open)}</td><td>${usd(f.expected)}</td></tr></tfoot>`;
+  const w = f.funnel.map(s => 100 * s.value / f.funnel[0].value);
+  $('.fn').innerHTML = `<div class="l">${f.funnel.map(s => `<div>${s.name}<small>${deals(s.count)}</small></div>`).join('')}</div>
+    <svg viewBox="0 0 100 270" preserveAspectRatio="none" width="100%" height="270" role="img" aria-label="Sales funnel from New to Won">${f.funnel.map((s, i) => { const a = w[i], b = w[i + 1] ?? a; return `<path d="M${50 - a / 2},${i * 54 + 1}H${50 + a / 2}L${50 + b / 2},${i * 54 + 53}H${50 - b / 2}Z" fill="${s.color}" data-tip="${s.name}<b>${usd(s.value)}</b>"/>`; }).join('')}</svg>
+    <div class="v">${f.funnel.map(s => `<div>${usd(s.value)}</div>`).join('')}</div>`;
+  followups($('#fu div'), x => `<span class="w ${x.n < 0 ? 'overdue' : ''}">${relative(x.n)}</span><div><p>${x.text}</p><small>${x.org}</small></div>`);
+  $('#ac ul').innerHTML = ACTIVITY.map(a => `<li class="${a.type}"><span>${icon(a.type)}</span><div><p>${a.text}</p>${a.on}, ${midSentence(a.when)}</div></li>`).join('');
+}
+function showPipeline() {
+  $('#top-dashboard').hidden = true; $('#top-pipeline').hidden = false;
+  board($('#board'), (s, ds) => `<div class="col" data-stage="${s.id}"><div class="hd" style="background:${s.head};color:${s.on}"><h2>${s.name}<span class="num" aria-label="${deals(ds.length)}">${ds.length}</span></h2>
+      <div class="tot"><div>Total<span class="num">${usd(value(ds))}</span></div><div>Expected<span class="num">${usd(expected(ds))}</span></div></div></div>
+    <div class="addrow"><button class="add" aria-label="Add deal to ${s.name}">${icon('plus', 16)}Add deal</button></div>
+    <div class="list">${ds.map(d => `<article class="card" draggable="true" data-id="${d.id}"><h3>${d.name}</h3><p>${d.org}</p>
+      <div class="r num"><b>${usd(d.value)}</b><span>${d.prob}%</span></div><div class="r num"><span class="${isLate(d) ? 'overdue' : ''}">${date(closeDate(d))}</span>${isLate(d) ? '<span class="late">Late</span>' : ''}</div></article>`).join('')}</div></div>`,
+    () => { const f = figures(); $('#t1').textContent = usd(f.open); $('#t2').textContent = usd(f.expected); });
+}
+</script>
+</body>
+</html>

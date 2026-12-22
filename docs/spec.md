@@ -14,7 +14,7 @@ This spec turns `docs/intent.md` into requirements and a design. It uses the sta
 
 ## 1. Concerns
 
-All of these were reviewed and settled on December 20, 2026. None is holding up the build.
+All of these were reviewed and settled on December 20, 2026, apart from C12, settled on December 22. None is holding up the build.
 
 ### Decided
 
@@ -25,6 +25,7 @@ All of these were reviewed and settled on December 20, 2026. None is holding up 
 | C3 | **Deleting a contact or deal also deletes its history.** An activity belongs to one contact or one deal, so deleting a deal removes its calls and notes from its contact's timeline too. Deleting a won deal also lowers the past revenue on the dashboard. This follows the intent, but it can't be undone. | The delete dialog says how many activities will go. There is no undo or archive. |
 | C4 | **A contact can't be added without an organization, but deleting an organization leaves contacts without one.** The intent asks for both. Someone who works for themselves also needs an organization made up for them. | The organization is required when adding a contact or deal, and can't be cleared by hand. A record that lost its organization can still be edited without choosing a new one. |
 | C5 | **`npm run seed` and `npm run empty` erase everything at once.** That's fine for a demo. Once someone enters their own data, one mistyped command loses it. | Neither command asks for confirmation or makes a backup, because the intent asks for one command each. Add a confirmation before anyone relies on the app. |
+| C12 | **The brand's light page color is `#F0F4F5`, but the chosen design uses a pale Sea Mist, `#E6ECED`.** On `#F0F4F5`, the deal cards, which are the same color, didn't stand out from the space around them. A white page was tried next, but then the white panels barely showed. | Everything below the band is pale Sea Mist `#E6ECED` (half Sea Mist, half white) on every screen. It's a little darker than both the white panels and the `#F0F4F5` cards, so both stand out. Panels also keep a very soft shadow. This is the one place the spec departs from the brand's surfaces ([section 4](#4-look-and-feel)). |
 
 ### Accepted
 
@@ -143,7 +144,9 @@ Measured on a typical laptop with 500 organizations, contacts, deals and activit
 
 ## 3. Screens
 
-The five sections are in a bar across the top, with the Accountable name on the left. A top bar leaves the full width for the pipeline's six columns, which a sidebar would squeeze on a 1280 pixel screen.
+The design follows the final version of mockup 2, Midnight: `docs/mockups/2-midnight-final.html`, with screenshots `2-midnight-final-dashboard.png` and `2-midnight-final-pipeline.png`. The build is compared with it. `2-midnight.html` is the earlier version and is kept for the record, and mockups 1 and 3 weren't chosen. Where the mockup and this spec disagree, this spec wins.
+
+Every screen opens with a Midnight band across the full width. The band holds the Accountable name on the left and the five sections on the right, then the screen's title and main figures. A top bar leaves the full width for the pipeline's six columns, which a sidebar would squeeze on a 1280 pixel screen.
 
 | Address | Screen |
 |---|---|
@@ -153,35 +156,60 @@ The five sections are in a bar across the top, with the Accountable name on the 
 | `/deals`, `/deals/:id` | Table, and one deal |
 | `/pipeline` | Board |
 
-**Dashboard.** Seen without scrolling on a 1440 by 900 screen: the four headline figures and the two monthly charts. Below them are the pipeline visual and funnel side by side, then follow-ups and recent activity side by side.
+**Dashboard.** The band opens with a line such as "$989,000 won in the last 12 months." Below it, the four headline figures stand in a column on the left, beside the revenue line chart with the deals won bars under it, sharing the same months. All of that is seen without scrolling on a 1440 by 900 screen. Below the band, on the pale Sea Mist page, are the pipeline visual and funnel side by side, then follow-ups and recent activity side by side.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Accountable   Dashboard  Organizations  Contacts  Deals  ... │
-├──────────────┬───────────────┬───────────────┬───────────────┤
-│ Open pipeline│ Expected rev. │ Won this month│ Overdue       │
-├──────────────┴───────────────┴──┬────────────┴───────────────┤
-│ Revenue won by month (line)     │ Deals won by month (bar)   │
-├─────────────────────────────────┼────────────────────────────┤
-│ Open pipeline by stage          │ Sales funnel               │
-├─────────────────────────────────┼────────────────────────────┤
+│ Accountable          Dashboard  Organizations  Contacts  ... │  Midnight
+│ $989,000 won in the last 12 months.                          │  band
+│ Open pipeline   │ Revenue won by month (line)                │
+│ Expected rev.   │                                            │
+│ Won this month  │ Deals won by month (bars, same months)     │
+│ Overdue         │                                            │
+├─────────────────┴───────────────┬────────────────────────────┤
+│ Open pipeline by stage          │ Sales funnel               │  white panels
+├─────────────────────────────────┼────────────────────────────┤  on mist page
 │ Follow-ups                      │ Recent activity            │
 └─────────────────────────────────┴────────────────────────────┘
 ```
 
-**Record pages.** The name, main facts and the edit and delete buttons are at the top. Below, contacts and deals have the timeline in a wide column and linked records in a narrow one. Organizations have their contacts and deals.
+**Pipeline.** The band holds the title "Pipeline" on the left and the open pipeline and expected revenue on the right. Below it, the board sits on the pale Sea Mist page. Each column is a white panel whose heading is filled with its stage's color. The heading shows the stage's name with its number of deals on the right, then a "Total" row and an "Expected" row, each with its label on the left and the amount on the right. Under the heading, a full-width "+ Add deal" button sits above the cards. The button and the cards are centered in the column, with the same space on each side. The deal cards are the light `#F0F4F5`, lighter than the page and set inside the white column, so they stand out from both.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Accountable                        ...  Deals  Pipeline      │  Midnight
+│ Pipeline                     Open pipeline  Expected revenue │  band
+├─────────┬─────────┬─────────┬─────────┬─────────┬────────────┤
+│ New   7 │ Qualif. │ Proposal│ Negot.  │ Won     │ Lost    11 │  stage-color
+│ Total  $│ Total  $│ Total  $│ Total  $│ Total  $│ Total     $│  headings
+│ Expect $│ Expect $│ Expect $│ Expect $│ Expect $│ Expected  $│
+│[+ Add]  │[+ Add]  │[+ Add]  │[+ Add]  │[+ Add]  │[+ Add deal]│
+│ [card]  │ [card]  │ [card]  │ [card]  │ [card]  │ [card]     │  white columns,
+│ [card]  │ [card]  │ [card]  │ [card]  │ [card]  │ [card]     │  light cards
+└─────────┴─────────┴─────────┴─────────┴─────────┴────────────┘
+```
+
+**Tables.** The band holds the screen's title and its add button. The search, filter and table sit in one white panel on the pale Sea Mist page.
+
+**Record pages.** The name, main facts and the edit and delete buttons are in the band. Below, contacts and deals have the timeline in a wide column and linked records in a narrow one. Organizations have their contacts and deals.
 
 **Every screen** also has a loading state shaped like its content, and a message with a "Try again" button for when the server can't be reached. An address that doesn't match a record says the record wasn't found and links back to the table. Saving or deleting confirms with a short message, such as "Deal saved".
 
 ## 4. Look and feel
 
-The brand skill takes priority. This section covers how it applies here and what it leaves open.
+The brand skill takes priority, apart from the pale Sea Mist page in C12. This section covers how it applies here and what it leaves open.
 
 ### Color
 
 | Use | Color |
 |---|---|
-| Page background, panels | `#F0F4F5`, white |
+| Band at the top of every screen | Midnight `#073B4C` |
+| Text in the band | White for titles and figures, Sea Mist `#CDD8DB` for labels, the other sections and secondary text |
+| Current section in the band | Sea Green `#06D6A0` |
+| Page below the band | Pale Sea Mist `#E6ECED` |
+| Panels and board columns | White |
+| Deal cards on the board, Done buttons, activity icons | Light `#F0F4F5` |
+| Add deal buttons | `#E1E9EB` |
 | Text, and secondary text | Midnight `#073B4C`, gray `#47656F` |
 | Main button | Sea Green `#06D6A0` with Midnight text |
 | Links and small green text | Dark green `#067A5C` |
@@ -189,7 +217,9 @@ The brand skill takes priority. This section covers how it applies here and what
 | Late, overdue, errors and delete buttons | Dark Raspberry `#C2224A`, or white text on it |
 | Small text in Marigold or Coral tones | `#8A5A00`, `#A8452A` |
 
-The brand asks for Sea Green and Marigold to be darkened for text on light backgrounds. The dark shades of Cerulean, Raspberry and Coral are additions to the brand (see C2). Each dark shade has a contrast of at least 4.5:1 on both white and the page background, and so does white text on it. Large areas, such as chart bars, keep the brand's original colors.
+The brand asks for Sea Green and Marigold to be darkened for text on light backgrounds. The dark shades of Cerulean, Raspberry and Coral are additions to the brand (see C2). Each dark shade has a contrast of at least 4.5:1 on both white and `#F0F4F5`, and so does white text on it. Large areas, such as chart bars, keep the brand's original colors. In the band, Sea Mist and Sea Green on Midnight have a contrast of 8.3:1 and 6.4:1, so both work at small sizes.
+
+Everything below the band is pale Sea Mist `#E6ECED`, on every screen. This is a change from the brand's light page color, `#F0F4F5`. When the board sat on `#F0F4F5`, the deal cards, which are the same color, looked the same as the space between the columns. On a white page, the white panels barely showed. The pale Sea Mist is a little darker than both, so white panels and the light `#F0F4F5` cards and small controls stand out.
 
 | Stage | Color |
 |---|---|
@@ -206,7 +236,8 @@ Apart from that darker shade, a stage has the same color everywhere: on the boar
 
 - Instrument Sans for headings and body.
 - JetBrains Mono for money, percentages, dates and counts. In tables, number columns align right.
-- Instrument Serif for one accent: the opening line of the dashboard and of empty screens.
+- Instrument Serif for one accent: the opening line of the dashboard, the screen titles in the band, such as "Pipeline", and the opening line of empty screens.
+- Headline figures in the band are large JetBrains Mono, about 29 pixels.
 
 ### Formats
 
@@ -215,11 +246,16 @@ Apart from that darker shade, a stage has the same color everywhere: on the boar
 
 ### Shapes and charts
 
-- Panels are white with rounded corners and no outline. They stand out from the background by color and a very soft shadow.
-- There are no stripes along one edge of a panel or card, and no line across the top of the page. A late card has a badge and a Raspberry date.
+- Panels, including the board's columns, are white with rounded corners and no outline. They sit on the pale Sea Mist page, with a very soft shadow: `0 1px 3px rgba(7,59,76,.08), 0 6px 20px rgba(7,59,76,.07)`.
+- Deal cards are `#F0F4F5` with rounded corners, no outline and no shadow. They're centered in their column, 8 pixels from each side. A visible scrollbar takes the same space on both sides, so they stay centered.
+- A board column's heading is filled with its stage's color, with Midnight text on New, Qualified and Proposal and white text on the others. Negotiation's heading uses dark Cerulean `#0E7090`, because its text is small.
+- The "+ Add deal" button under each heading is `#E1E9EB` with Midnight text and turns Sea Green on hover. It's centered in the column and exactly as wide as the cards, with no shadow.
+- There are no stripes along one edge of a panel or card, and no line across the top of the page. The band is a solid block, not a line. A late card has a badge and a Raspberry date.
+- The follow-ups overdue figure in the band is white on dark Raspberry `#C2224A` when it's above zero.
 - Text boxes have a visible outline in gray `#5B7680`, so they're easy to find.
 - Sea Green, Marigold and Coral are faint against white, so bars in those colors have their values written on or beside them.
-- The revenue line is Cerulean, which shows up well as a thin line. The deals won bars are Sea Green. Neither uses a gradient.
+- The monthly charts sit on Midnight in the band. The revenue line is a thick Sea Green line over a faint, flat Sea Green fill, with the best month and this month marked and labeled. The deals won bars are Sea Mist, with the count above each bar. Neither uses a gradient, and their grid lines are a slightly lighter Midnight.
+- The charts below the band, the pipeline visual and the funnel, use the stage colors on white.
 - Hovering over a chart shows the exact figures.
 
 ### Movement and keyboard
@@ -424,7 +460,7 @@ Other programs running on the same computer can still reach the app. Closing tha
 | 4. Pipeline | Playwright with real drags: between columns, within a column, to Won and Lost, and cancelling |
 | 5. Timelines and follow-ups | pytest for order and content, Playwright for logging one and marking it done |
 | 6. Dashboard figures | pytest for the sums, Playwright for winning a deal and seeing the figures change |
-| 7. Looks and brand | Each screen checked by eye against section 4, at 1280 and 1440 pixels wide |
+| 7. Looks and brand | Each screen checked by eye against section 4, at 1280 and 1440 pixels wide. The dashboard and pipeline are compared with `2-midnight-final.html` using Playwright |
 | 8. Used end to end in a browser | A full run through every section and action by hand, with the console open |
 | 9. Impressive in a demo | Felix's judgment |
 | 10. Security | pytest for section 8's refusals, Playwright for text containing scripts, then the two library checks. Reaching the app from another computer is tried by hand |
