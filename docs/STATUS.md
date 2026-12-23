@@ -136,3 +136,10 @@ The review found nothing Important. Following `docs/IMPROVE.md`, two of its find
 - **Choices written here but not in the spec**, as with the MVP's `Referrer-Policy` header. The dragged card's ring and the stage change icon are now in spec section 4, and `AGENTS.md` says to put such choices there.
 
 Not changed: `--color-cerulean-text` and `--color-coral-text` are in the spec, but no component uses them yet.
+
+## Ideas for later
+
+- Rework the dark mode colors: the dark blue and black clash a bit, and make the pipeline especially look busy.
+- Add a new organization from inside the add deal form.
+- A cool opening animation when the main page launches, for example in the chart.
+- Don't highlight the selected pipeline column (the one a card is held over) in dark mode; light mode barely shows it, and that's fine.
