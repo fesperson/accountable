@@ -45,3 +45,5 @@ No function may have a cyclomatic complexity over 15. Fix what a check finds in 
 New tests go in the folders above so that `npm test` picks them up.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`

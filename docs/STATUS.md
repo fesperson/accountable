@@ -110,3 +110,7 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 
 - `.github/workflows/ci.yml` runs on every push to any branch. Its one job, `check`, scans for secrets with gitleaks first, then installs Node and uv and runs `npm run check` with the Chrome on GitHub's runner. It needs no secrets.
 - If it fails in the end-to-end tests, the run's page on GitHub has the Playwright report to download. `playwright.config.ts` writes that report only when `CI` is set.
+
+## Improving the harness, December 23
+
+- `docs/IMPROVE.md` says how to learn from each change's mistakes. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
