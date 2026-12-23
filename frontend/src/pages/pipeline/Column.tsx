@@ -75,7 +75,7 @@ export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps)
         </div>
       </div>
       {/* The button's row and the list keep the same space on both sides, so the button and cards line up, centered */}
-      <div className="overflow-hidden px-2 pt-2.5 [scrollbar-gutter:stable_both-edges]">
+      <div className="thin-scroll overflow-hidden px-2 pt-2.5 [scrollbar-gutter:stable_both-edges]">
         <button
           type="button"
           onClick={() => onAdd(stage)}
@@ -89,14 +89,22 @@ export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps)
       </div>
       <Droppable droppableId={stage}>
         {(provided, snapshot) => (
+          // Where scrollbars take up space, the list keeps room for its own on the right, and this wrapper keeps the
+          // same on the left: `rtl` puts a scrollbar's space on that side. The list can't keep both itself, because
+          // the drag library doesn't allow for space on the left. It would think the cards stick out of the column,
+          // and the arrow keys wouldn't move a card to another one.
           <div
-            ref={provided.innerRef}
-            {...provided.droppableProps}
-            className={`thin-scroll min-h-[60px] flex-1 overflow-y-auto px-2 pt-2.5 pb-1 [scrollbar-gutter:stable_both-edges] ${snapshot.isDraggingOver ? "bg-[#f7f9fa]" : ""}`}
-            data-testid="column-list"
+            className={`thin-scroll flex min-h-[60px] flex-1 overflow-hidden [direction:rtl] [scrollbar-gutter:stable] ${snapshot.isDraggingOver ? "bg-[#f7f9fa]" : ""}`}
           >
-            <Cards deals={deals} />
-            {provided.placeholder}
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              className="thin-scroll min-w-0 flex-1 overflow-y-auto px-2 pt-2.5 pb-1 [direction:ltr] [scrollbar-gutter:stable]"
+              data-testid="column-list"
+            >
+              <Cards deals={deals} />
+              {provided.placeholder}
+            </div>
           </div>
         )}
       </Droppable>

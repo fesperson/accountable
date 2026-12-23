@@ -114,3 +114,9 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 ## Improving the harness, December 23
 
 - `docs/IMPROVE.md` says how to learn from each change's mistakes. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
+
+## The first CI run's failures, December 23
+
+- **The arrow keys now move a card between columns where scrollbars take up space**, as on Windows, Linux and a Mac with a mouse. The first run on GitHub's Linux runner found this: the drag library didn't allow for the space the card list kept on its left, so the move did nothing. A wrapper around the list keeps that space now (`Column.tsx`). `e2e/scrollbars.spec.ts` makes scrollbars take up space on every computer, and fails on the old code.
+- The Add deal button keeps the same scrollbar space as the cards, so they line up there too.
+- `screens.spec.ts` allows for the scrollbar's width, as spec section 9 does.

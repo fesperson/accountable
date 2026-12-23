@@ -64,9 +64,13 @@ for (const width of [1280, 1440]) {
         const cardBox = (await card.boundingBox())!;
         expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rgb("#F0F4F5"));
         const add = (await column.getByTestId("add-deal").boundingBox())!;
+        // 8 pixels on each side, plus the scrollbar's width where scrollbars take up space (spec section 9)
+        const scrollbar = await column
+          .getByTestId("column-list")
+          .evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth);
         for (const inner of [cardBox, add]) {
-          expect(Math.round(inner.x - box.x)).toBe(8);
-          expect(Math.round(box.x + box.width - (inner.x + inner.width))).toBe(8);
+          expect(Math.round(inner.x - box.x)).toBe(8 + scrollbar);
+          expect(Math.round(box.x + box.width - (inner.x + inner.width))).toBe(8 + scrollbar);
         }
       }
       await page.screenshot({ path: path.join(SHOTS, `pipeline-${width}.png`) });
