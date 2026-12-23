@@ -33,7 +33,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 - sign-in, user accounts, several people sharing the same data, or a record of who did what
 - reaching it from any computer but the one it runs on
-- a dark mode, or a layout for phones: it's light mode, for a laptop or desktop screen
+- following the computer's own dark mode setting: the mode is chosen in the app
+- a layout for phones: it's for a laptop or desktop screen
 - AI features
 - email, calendar or phone integrations
 - currencies other than US dollars
@@ -61,7 +62,7 @@ Choices whose reasons aren't obvious from the product, and the limits that come 
 
 | # | Issue | Decision |
 |---|---|---|
-| C1 | **The brand has five colors and the pipeline has six stages.** Following the brand's order literally would give Won the fifth color, Raspberry, which is also the brand's alert color. | New, Qualified, Proposal and Negotiation take the first four colors in order. Won is Midnight and Lost is a gray. Raspberry is kept for late deals, overdue follow-ups and delete buttons. |
+| C1 | **The brand has five colors and the pipeline has six stages.** Following the brand's order literally would give Won the fifth color, Raspberry, which is also the brand's alert color. | New, Qualified, Proposal and Negotiation take the first four colors in order. Won is Midnight (Sea Mist in dark mode, see C14) and Lost is a gray. Raspberry is kept for late deals, overdue follow-ups and delete buttons. |
 | C2 | **The brand's white text on Cerulean and Raspberry is hard to read when small.** The contrast is 3.96:1 and 3.62:1, and the usual accessibility minimum (WCAG AA) is 4.5:1. Midnight text on them is worse. | White text goes on those two colors only when it's large. Small labels and buttons use darker shades of them ([section 4](#4-look-and-feel)). |
 | C3 | **Deleting a contact or deal also deletes its history.** An activity belongs to one contact or one deal, so deleting a deal removes its calls and notes from its contact's timeline too. Deleting a won deal also lowers the past revenue on the dashboard. It can't be undone. | The delete dialog says how many activities will go. There is no undo or archive. |
 | C4 | **A contact can't be added without an organization, but deleting an organization leaves contacts without one.** Someone who works for themselves also needs an organization made up for them. | The organization is required when adding a contact or deal, and can't be cleared by hand. A record that lost its organization can still be edited without choosing a new one. |
@@ -72,7 +73,9 @@ Choices whose reasons aren't obvious from the product, and the limits that come 
 | C9 | **The drag-and-drop library is a compromise.** `@hello-pangea/dnd` is made for boards like this and supports the keyboard, but its last release was in February 2025. The main alternative, `@dnd-kit/react`, is active but hadn't reached version 1 in December 2026. | Use `@hello-pangea/dnd`, only inside the pipeline's folder so it can be replaced. It's quick enough with 500 deals (S2). |
 | C10 | **The stack forbids raw SQL, but SQLite needs two settings that can only be sent as text.** It checks links between records, and waits when the database is busy, only after `PRAGMA` commands. | Those two `PRAGMA` commands, in `db.py`, are the only exceptions to the raw SQL rule. |
 | C11 | **A sales funnel can count deals in several ways**, such as a lost deal or one dragged to the wrong stage by mistake. | The rule is in [D4](#dashboard). |
-| C12 | **The brand's light page color is `#F0F4F5`, but the chosen design uses a pale Sea Mist, `#E6ECED`.** On `#F0F4F5`, the deal cards, which are the same color, didn't stand out from the space around them. A white page was tried next, but then the white panels barely showed. | Everything below the band is pale Sea Mist `#E6ECED` (half Sea Mist, half white) on every screen. It's a little darker than both the white panels and the `#F0F4F5` cards, so both stand out. Panels also keep a very soft shadow. This is the one place the design departs from the brand's surfaces ([section 4](#4-look-and-feel)). |
+| C12 | **The brand's light page color is `#F0F4F5`, but the chosen design uses a pale Sea Mist, `#E6ECED`.** On `#F0F4F5`, the deal cards, which are the same color, didn't stand out from the space around them. A white page was tried next, but then the white panels barely showed. | Everything below the band is pale Sea Mist `#E6ECED` (half Sea Mist, half white) on every screen. It's a little darker than both the white panels and the `#F0F4F5` cards, so both stand out. Panels also keep a very soft shadow. In light mode, this is the one place the design departs from the brand's surfaces ([section 4](#4-look-and-feel)). |
+| C13 | **In dark mode, the brand makes both panels and cards black.** Deal cards sit inside the board's column panels, so black cards would disappear. | The page is the brand's `#04232E` and panels are black. Deal cards and small controls are a dark blue-green, `#0E3542`, lighter than both. In dark mode, this is the one place the design departs from the brand's surfaces. |
+| C14 | **Won's Midnight barely shows on black.** The contrast is about 1.7:1. | In dark mode, Won is Sea Mist `#CDD8DB` with Midnight text, everywhere the stage's color appears. Light mode keeps Midnight. |
 
 ## 2. Requirements
 
@@ -165,6 +168,12 @@ Organizations, Contacts and Deals each have a table.
 
 Expected revenue is always each deal's value times its probability, added up and rounded once at the end. That keeps the dashboard and the board in agreement.
 
+### Light and dark mode
+
+- **M1** The top bar of every screen has a button that switches between light and dark mode. The change is immediate, and nothing typed or open is lost.
+- **M2** The app starts in light mode. The choice is remembered in the browser, so it's still there after a refresh and after a restart, and `npm run seed` and `npm run empty` don't change it.
+- **M3** The whole app follows the mode, including charts, dialogs, lists, messages, loading states, and the browser's own scrollbars and date pickers. A remembered dark mode shows from the start, without a flash of light mode.
+
 ### Running it
 
 - **R1** `npm run dev` installs anything missing, starts the app and prints its address, `http://localhost:5173`. If a port is in use, Node.js is too old, uv is missing or a server doesn't start, it says so and stops.
@@ -183,9 +192,9 @@ Measured on a typical laptop with 500 organizations, contacts, deals and activit
 
 ## 3. Screens
 
-The design reference is the final version of mockup 2, Midnight: `docs/mockups/2-midnight-final.html`, with screenshots `2-midnight-final-dashboard.png` and `2-midnight-final-pipeline.png`. The other mockups in that folder are earlier or unchosen versions, kept for the record. Where the mockup and this spec disagree, this spec wins.
+The design reference is the final version of mockup 2, Midnight: `docs/mockups/2-midnight-final.html`, with screenshots `2-midnight-final-dashboard.png` and `2-midnight-final-pipeline.png`. The other mockups in that folder are earlier or unchosen versions, kept for the record. Where the mockup and this spec disagree, this spec wins. The mockup, and the colors named in this section, are light mode. The layout is the same in dark mode, with the colors in [section 4](#4-look-and-feel).
 
-Every screen opens with a Midnight band across the full width. The band holds the Accountable name on the left and the five sections on the right, then the screen's title and main figures. A top bar leaves the full width for the pipeline's six columns, which a sidebar would squeeze on a 1280 pixel screen.
+Every screen opens with a Midnight band across the full width. The band holds the Accountable name on the left and the five sections on the right, then the screen's title and main figures. At the far right of the top bar, after Pipeline, is the button that switches between light and dark mode. A top bar leaves the full width for the pipeline's six columns, which a sidebar would squeeze on a 1280 pixel screen.
 
 | Address | Screen |
 |---|---|
@@ -199,7 +208,7 @@ Every screen opens with a Midnight band across the full width. The band holds th
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Accountable          Dashboard  Organizations  Contacts  ... │  Midnight
+│ Accountable      Dashboard  Organizations  Contacts  ... [☾] │  Midnight
 │ $989,000 won in the last 12 months.                          │  band
 │ Open pipeline   │ Revenue won by month (line)                │
 │ Expected rev.   │                                            │
@@ -216,7 +225,7 @@ Every screen opens with a Midnight band across the full width. The band holds th
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Accountable                        ...  Deals  Pipeline      │  Midnight
+│ Accountable                        ...  Deals  Pipeline  [☾] │  Midnight
 │ Pipeline                     Open pipeline  Expected revenue │  band
 ├─────────┬─────────┬─────────┬─────────┬─────────┬────────────┤
 │ New   7 │ Qualif. │ Proposal│ Negot.  │ Won     │ Lost    11 │  stage-color
@@ -236,29 +245,42 @@ Every screen opens with a Midnight band across the full width. The band holds th
 
 ## 4. Look and feel
 
-The brand skill takes priority, apart from the pale Sea Mist page in C12. This section covers how it applies here and what it leaves open.
+The brand skill takes priority, apart from the pale Sea Mist page in C12 and the dark mode cards in C13. This section covers how it applies here and what it leaves open.
 
 ### Color
+
+The band is the same in both modes:
 
 | Use | Color |
 |---|---|
 | Band at the top of every screen | Midnight `#073B4C` |
 | Text in the band | White for titles and figures, Sea Mist `#CDD8DB` for labels, the other sections and secondary text |
 | Current section in the band | Sea Green `#06D6A0` |
-| Page below the band | Pale Sea Mist `#E6ECED` |
-| Panels and board columns | White |
-| Deal cards on the board, Done buttons, activity icons | Light `#F0F4F5` |
-| Add deal buttons | `#E1E9EB` |
-| Text, and secondary text | Midnight `#073B4C`, gray `#47656F` |
-| Main button | Sea Green `#06D6A0` with Midnight text |
-| Links and small green text | Dark green `#067A5C` |
-| Information labels | Dark Cerulean `#0E7090`, or white text on it |
-| Late, overdue, errors and delete buttons | Dark Raspberry `#C2224A`, or white text on it |
-| Small text in Marigold or Coral tones | `#8A5A00`, `#A8452A` |
 
-The brand asks for Sea Green and Marigold to be darkened for text on light backgrounds. The dark shades of Cerulean, Raspberry and Coral are additions to the brand (see C2). Each dark shade has a contrast of at least 4.5:1 on both white and `#F0F4F5`, and so does white text on it. Large areas, such as chart bars, keep the brand's original colors. In the band, Sea Mist and Sea Green on Midnight have a contrast of 8.3:1 and 6.4:1, so both work at small sizes.
+Everything else has a color for each mode:
 
-Everything below the band is pale Sea Mist `#E6ECED`, on every screen. This is a change from the brand's light page color, `#F0F4F5`. When the board sat on `#F0F4F5`, the deal cards, which are the same color, looked the same as the space between the columns. On a white page, the white panels barely showed. The pale Sea Mist is a little darker than both, so white panels and the light `#F0F4F5` cards and small controls stand out.
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Page below the band | Pale Sea Mist `#E6ECED` | `#04232E` |
+| Panels, board columns, dialogs and text boxes | White | Black |
+| Deal cards on the board, Done buttons, activity icons | Light `#F0F4F5` | `#0E3542` |
+| Add deal buttons | `#E1E9EB` | `#174857` |
+| Text, and secondary text | Midnight `#073B4C`, gray `#47656F` | Sea Mist `#CDD8DB`, gray `#9DB2B9` |
+| Main button | Sea Green `#06D6A0` with Midnight text | The same |
+| Links and small green text | Dark green `#067A5C` | Light green `#5FE6C0` |
+| Information labels | Dark Cerulean `#0E7090`, or white text on it | Light Cerulean `#5CC0E0`, or white text on dark Cerulean `#0E7090` |
+| Late, overdue and error text | Dark Raspberry `#C2224A` | Light Raspberry `#FF8FA8` |
+| Late badges, delete buttons and error messages that pop up | White on dark Raspberry `#C2224A` | The same |
+| Small text in Marigold or Coral tones | `#8A5A00`, `#A8452A` | `#FFD27A`, `#FAA88F` |
+| Short messages, such as "Deal saved" | White on Midnight | Midnight on Sea Mist |
+
+The brand asks for Sea Green and Marigold to be darkened for text on light backgrounds and lightened on dark ones. The dark and light shades of Cerulean, Raspberry and Coral are additions to the brand (see C2). Each dark shade has a contrast of at least 4.5:1 on both white and `#F0F4F5`, and so does white text on it. In dark mode, every text color in the table has a contrast of at least 4.5:1 on the page, panels, cards and Add deal buttons. Large areas, such as chart bars, keep the brand's original colors. In the band, Sea Mist and Sea Green on Midnight have a contrast of 8.3:1 and 6.4:1, so both work at small sizes.
+
+In light mode, everything below the band is pale Sea Mist `#E6ECED`, on every screen. This is a change from the brand's light page color, `#F0F4F5`. When the board sat on `#F0F4F5`, the deal cards, which are the same color, looked the same as the space between the columns. On a white page, the white panels barely showed. The pale Sea Mist is a little darker than both, so white panels and the light `#F0F4F5` cards and small controls stand out.
+
+In dark mode, the page is the brand's `#04232E`, and panels are darker than it instead of lighter. Cards and small controls are lighter than both (see C13). A list that opens over a dialog or panel uses the card color, so its edge shows against the black, and its highlighted item uses the Add deal button's color. The pale backgrounds of status badges and error boxes are mixed with black instead of white.
+
+Every color is a token in `frontend/src/index.css`, with its light and dark values together. Components use the tokens and never name a color or a mode themselves.
 
 | Stage | Color |
 |---|---|
@@ -266,10 +288,10 @@ Everything below the band is pale Sea Mist `#E6ECED`, on every screen. This is a
 | Qualified | Marigold `#FFC145` |
 | Proposal | Coral `#F78C6B` |
 | Negotiation | Cerulean `#118AB2`, or dark Cerulean `#0E7090` behind small white text |
-| Won | Midnight `#073B4C` |
+| Won | Midnight `#073B4C`, or Sea Mist `#CDD8DB` in dark mode (see C14) |
 | Lost | Gray `#5B7680` |
 
-Apart from that darker shade, a stage has the same color everywhere: on the board, in badges, in the pipeline visual and in the funnel. Stages, statuses and late deals always have a text label too, so nothing depends on color alone.
+Apart from Negotiation's darker shade and Won in dark mode, a stage has the same color everywhere and in both modes: on the board, in badges, in the pipeline visual and in the funnel. Stages, statuses and late deals always have a text label too, so nothing depends on color alone.
 
 ### Type
 
@@ -285,17 +307,20 @@ Apart from that darker shade, a stage has the same color everywhere: on the boar
 
 ### Shapes and charts
 
-- Panels, including the board's columns, are white with rounded corners and no outline. They sit on the pale Sea Mist page, with a very soft shadow: `0 1px 3px rgba(7,59,76,.08), 0 6px 20px rgba(7,59,76,.07)`.
+The colors here are light mode's, unless they say otherwise. Dark mode uses the matching color from the tables above.
+
+- Panels, including the board's columns, are white with rounded corners and no outline. They sit on the pale Sea Mist page, with a very soft shadow: `0 1px 3px rgba(7,59,76,.08), 0 6px 20px rgba(7,59,76,.07)`. In dark mode they have no shadow, because it wouldn't show.
 - Deal cards are `#F0F4F5` with rounded corners, no outline and no shadow. They're centered in their column, 8 pixels from each side. A visible scrollbar takes the same space on both sides, so they stay centered.
-- A board column's heading is filled with its stage's color, with Midnight text on New, Qualified and Proposal and white text on the others. Negotiation's heading uses dark Cerulean `#0E7090`, because its text is small.
-- The "+ Add deal" button under each heading is `#E1E9EB` with Midnight text and turns Sea Green on hover. It's centered in the column and exactly as wide as the cards, with no shadow.
+- A board column's heading is filled with its stage's color, with Midnight text on New, Qualified and Proposal and white text on the others. In dark mode, Won's heading is Sea Mist with Midnight text. Negotiation's heading uses dark Cerulean `#0E7090`, because its text is small.
+- The "+ Add deal" button under each heading is `#E1E9EB` with Midnight text and turns Sea Green on hover, with Midnight text in both modes. It's centered in the column and exactly as wide as the cards, with no shadow.
 - There are no stripes along one edge of a panel or card, and no line across the top of the page. The band is a solid block, not a line. A late card has a badge and a Raspberry date.
 - The follow-ups overdue figure in the band is white on dark Raspberry `#C2224A` when it's above zero.
-- Text boxes have a visible outline in gray `#5B7680`, so they're easy to find.
+- Text boxes have a visible outline in gray `#5B7680` in both modes, so they're easy to find.
 - Sea Green, Marigold and Coral are faint against white, so bars in those colors have their values written on or beside them.
-- The monthly charts sit on Midnight in the band. The revenue line is a thick Sea Green line over a faint, flat Sea Green fill, with the best month and this month marked and labeled. The deals won bars are Sea Mist, with the count above each bar. Neither uses a gradient, and their grid lines are a slightly lighter Midnight.
-- The charts below the band, the pipeline visual and the funnel, use the stage colors on white.
-- Hovering over a chart shows the exact figures.
+- The monthly charts sit on Midnight in the band, so they look the same in both modes. The revenue line is a thick Sea Green line over a faint, flat Sea Green fill, with the best month and this month marked and labeled. The deals won bars are Sea Mist, with the count above each bar. Neither uses a gradient, and their grid lines are a slightly lighter Midnight.
+- The charts below the band, the pipeline visual and the funnel, use the stage colors on white, or on black in dark mode.
+- Hovering over a chart shows the exact figures, in white on Midnight with a white outline in both modes.
+- The mode button is a single icon: a moon in light mode and a sun in dark mode. It's Sea Mist and turns white on hover. Its tooltip and its name for screen readers say what it does: "Switch to dark mode" or "Switch to light mode".
 
 ### Movement and keyboard
 
@@ -375,6 +400,7 @@ Exact versions are in `package-lock.json` and `uv.lock`.
 - **The rules live in the backend.** Validation, probabilities, late deals, stage entries and customer status are decided there. The forms show the backend's messages and don't repeat the rules. The exceptions are a stage's usual probability, which the forms and the board fill in at once, adding up the board's figures, which must be instant, and reading an amount typed as money.
 - **Moves are sent one at a time, in order**, so dragging several cards quickly can't save them in the wrong order.
 - **Two tabs editing the same record:** only the changed fields are sent, and the last save wins.
+- **The light or dark choice stays in the browser**, in `localStorage`. It's about the screen, not the business's data, so the backend and the database don't know about it. If the browser can't store it, the button still works until the page is reloaded.
 - **"Today" comes from the backend**, using the computer's own time zone. Tests can set it.
 
 ### Settings
@@ -515,7 +541,7 @@ Other programs running on the same computer can still reach the app. Closing tha
 `npm run check` runs `npm test` after the formatting, lint, type and secret checks (`AGENTS.md` lists them). Unit tests must cover at least 80% of the backend and of the frontend. A git hook runs the checks, without the tests, before each commit, and Claude Code's hooks run `npm run check:quick` when it finishes a turn and keep it from editing `.env`.
 
 - **pytest:** every rule in sections 2, 6 and 8, the dashboard's figures against a small set of data worked out by hand, the delete rules, and the sample data.
-- **Vitest:** the board's figures, formats, search and sorting, the forms and what they send, and each page with a pretend server.
+- **Vitest:** the board's figures, formats, search and sorting, the forms and what they send, each page with a pretend server, and the contrast of the text colors in both modes.
 - **Playwright, in Chrome:** the journeys below, with the test failing on any browser console error.
 
 `npm run test:speed` is separate: it times the app with 500 of each record against S1 and S2, in a database of its own.
@@ -530,7 +556,8 @@ What makes a release acceptable, and how each point is checked:
 | The pipeline works as in P1 to P7 and L5 to L11 | Playwright with real drags: between columns, within a column, to Won and Lost, and cancelling |
 | Timelines and follow-ups are right | pytest for order and content, Playwright for logging one and marking it done |
 | The dashboard's figures match the data | pytest for the sums, Playwright for winning a deal and seeing the figures change |
-| Every screen is sharp, professional and follows the brand | Each screen checked by eye against section 4, at 1280 and 1440 pixels wide. Playwright takes screenshots of the dashboard and pipeline to compare with `2-midnight-final.html` |
+| Every screen is sharp, professional and follows the brand | Each screen checked by eye against section 4, at 1280 and 1440 pixels wide. Playwright takes screenshots of the dashboard and pipeline in both modes. The light ones are compared with `2-midnight-final.html` |
+| Dark mode works on every screen and is remembered, and light mode is the default | Playwright switches the mode, reloads and checks it's kept. Each screen, dialog and message checked by eye in dark mode against section 4 |
 | It works end to end in a real browser, with no console errors | A full run through every section and action by hand, with the console open. Passing tests is necessary, but it isn't enough |
 | It's impressive in a demo: someone new takes it for a professional product | Felix's judgment |
 | The protections in section 8 hold | pytest for the refusals, Playwright for text containing scripts, then `npm run audit`. Reaching the app from another computer is tried by hand |
