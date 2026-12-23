@@ -50,7 +50,7 @@ function Deal({ deal }: { deal: DealDetail }) {
             {
               label: "Stage",
               value: (
-                <span className="inline-flex rounded-md bg-white px-2 py-0.5 text-[14px] text-ink">
+                <span className="inline-flex rounded-md bg-panel px-2 py-0.5 text-[14px] text-ink">
                   <StageBadge stage={deal.stage} />
                 </span>
               ),
@@ -112,7 +112,7 @@ function Deal({ deal }: { deal: DealDetail }) {
                 {
                   label: "Expected close",
                   value: (
-                    <span className={`num ${deal.is_late ? "text-raspberry-dark" : ""}`}>
+                    <span className={`num ${deal.is_late ? "text-raspberry-text" : ""}`}>
                       {formatDate(deal.expected_close_date)}
                       {deal.is_late ? " · late" : ""}
                     </span>

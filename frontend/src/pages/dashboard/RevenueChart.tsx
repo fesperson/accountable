@@ -40,7 +40,7 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
           />
           <Tooltip
             content={<ChartTooltip format={(m) => money(m.revenue_cents)} year={year} />}
-            cursor={{ stroke: "rgba(205,216,219,.35)" }}
+            cursor={{ stroke: "var(--color-chart-hover-line)" }}
             isAnimationActive={false}
           />
           <Area
@@ -66,7 +66,7 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
                       textAnchor="middle"
                       fontSize={13}
                       fontWeight={600}
-                      fill="#fff"
+                      fill="var(--color-white)"
                       fontFamily="var(--font-mono)"
                     >
                       {value}
@@ -78,7 +78,7 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
                       y={cy + 5}
                       fontSize={13}
                       fontWeight={600}
-                      fill="#fff"
+                      fill="var(--color-white)"
                       fontFamily="var(--font-mono)"
                     >
                       {value}

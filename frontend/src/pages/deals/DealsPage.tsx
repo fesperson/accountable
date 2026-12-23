@@ -69,7 +69,7 @@ const COLUMNS: Column<Deal>[] = [
     align: "right",
     className: "whitespace-nowrap",
     cell: (d) => (
-      <span className={`inline-flex items-center gap-2 ${d.is_late ? "text-raspberry-dark" : ""}`}>
+      <span className={`inline-flex items-center gap-2 ${d.is_late ? "text-raspberry-text" : ""}`}>
         {d.is_late ? <LateBadge /> : null}
         {formatDate(d.close_date)}
       </span>

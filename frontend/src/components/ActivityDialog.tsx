@@ -101,7 +101,7 @@ export function ActivityDialog({
       <fieldset>
         <legend className="mb-1.5 text-[14px] font-semibold">
           Type
-          <span className="ml-0.5 text-raspberry-dark" aria-hidden>
+          <span className="ml-0.5 text-raspberry-text" aria-hidden>
             *
           </span>
         </legend>
@@ -115,9 +115,7 @@ export function ActivityDialog({
                   key={t}
                   className={cn(
                     "cursor-pointer rounded-lg px-4 py-1.5 text-[14px] font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-cerulean",
-                    field.value === t
-                      ? "bg-white text-ink shadow-[0_1px_2px_rgba(7,59,76,.12)]"
-                      : "text-soft hover:text-ink",
+                    field.value === t ? "bg-selected text-ink shadow-selected" : "text-soft hover:text-ink",
                   )}
                 >
                   <input

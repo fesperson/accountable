@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   primary: "bg-green text-midnight hover:brightness-95",
-  secondary: "bg-light text-midnight hover:bg-add",
+  secondary: "bg-light text-ink hover:bg-add",
   danger: "bg-raspberry-dark text-white hover:brightness-110",
-  ghost: "bg-transparent text-midnight hover:bg-light",
+  ghost: "bg-transparent text-ink hover:bg-light",
   band: "bg-white/10 text-white hover:bg-white/20",
   link: "bg-transparent text-green-text underline-offset-2 hover:underline px-0",
 } as const;

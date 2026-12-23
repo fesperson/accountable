@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function CommandInput({ className, ...props }: ComponentProps<typeof Command.Input>) {
   return (
-    <div className="flex items-center gap-2 border-b border-mist px-3">
+    <div className="flex items-center gap-2 border-b border-line px-3">
       <Search size={16} className="text-soft" aria-hidden />
       <Command.Input
         className={cn("h-11 w-full bg-transparent text-[15px] outline-none placeholder:text-soft/70", className)}
@@ -35,7 +35,7 @@ export function CommandItem({ className, ...props }: ComponentProps<typeof Comma
   return (
     <Command.Item
       className={cn(
-        "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-[14.5px] data-[selected=true]:bg-light",
+        "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-[14.5px] data-[selected=true]:bg-list-active",
         className,
       )}
       {...props}

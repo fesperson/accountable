@@ -21,7 +21,7 @@ export const USUAL_PROBABILITY: Record<Stage, number> = {
   lost: 0,
 };
 
-/** Colors are CSS variables from index.css. `fill` is for areas and bars, `head` for a column heading. */
+/** Colors are CSS variables from index.css. `fill` is for areas and bars, `head` for a column heading and `onHead` for its text. */
 export const STAGE_STYLE: Record<Stage, { fill: string; head: string; onHead: string }> = {
   new: { fill: "var(--color-stage-new)", head: "var(--color-stage-new)", onHead: "var(--color-midnight)" },
   qualified: {
@@ -39,7 +39,7 @@ export const STAGE_STYLE: Record<Stage, { fill: string; head: string; onHead: st
     head: "var(--color-stage-negotiation-head)",
     onHead: "var(--color-white)",
   },
-  won: { fill: "var(--color-stage-won)", head: "var(--color-stage-won)", onHead: "var(--color-white)" },
+  won: { fill: "var(--color-stage-won)", head: "var(--color-stage-won)", onHead: "var(--color-stage-won-text)" },
   lost: { fill: "var(--color-stage-lost)", head: "var(--color-stage-lost)", onHead: "var(--color-white)" },
 };
 

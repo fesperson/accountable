@@ -37,7 +37,7 @@ export const DealCard = memo(function DealCard({
       aria-label={`${deal.name}, ${deal.organization_name ?? "no organization"}, ${money(deal.value_cents)}, ${deal.probability}%, ${formatDate(deal.close_date)}${deal.is_late ? ", late" : ""}`}
       className={cn(
         "mb-2 block cursor-grab rounded-[var(--radius-card)] bg-light p-3 select-none active:cursor-grabbing",
-        snapshot.isDragging && "shadow-dialog ring-2 ring-midnight/10",
+        snapshot.isDragging && "shadow-dialog ring-2 ring-drag-ring",
       )}
       style={dropStyle(provided.draggableProps.style, snapshot)}
     >
@@ -48,7 +48,7 @@ export const DealCard = memo(function DealCard({
         <span>{deal.probability}%</span>
       </div>
       <div className="num flex min-h-5 items-center justify-between text-[12.5px] text-soft">
-        <span className={cn(deal.is_late && "text-raspberry-dark")}>{formatDate(deal.close_date)}</span>
+        <span className={cn(deal.is_late && "text-raspberry-text")}>{formatDate(deal.close_date)}</span>
         {deal.is_late ? <LateBadge /> : null}
       </div>
     </Link>

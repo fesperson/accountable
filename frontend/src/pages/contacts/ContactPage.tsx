@@ -130,7 +130,7 @@ function Contact({ contact }: { contact: ContactDetail }) {
                     </div>
                     <div className="mt-1 flex items-center justify-between text-[13px] text-soft">
                       <StageBadge stage={d.stage} />
-                      <span className={`num flex items-center gap-2 ${d.is_late ? "text-raspberry-dark" : ""}`}>
+                      <span className={`num flex items-center gap-2 ${d.is_late ? "text-raspberry-text" : ""}`}>
                         {formatDate(d.close_date)}
                         {d.is_late ? <LateBadge /> : null}
                       </span>

@@ -29,10 +29,10 @@ export function DealsWonChart({ months, year }: { months: MonthFigure[]; year: (
             tickMargin={6}
           />
           <YAxis hide domain={[0, max]} />
-          <ReferenceLine y={0} stroke="var(--color-soft)" />
+          <ReferenceLine y={0} stroke="var(--color-chart-axis)" />
           <Tooltip
             content={<ChartTooltip format={(m) => `${plural(m.count, "deal")} won`} year={year} />}
-            cursor={{ fill: "rgba(205,216,219,.08)" }}
+            cursor={{ fill: "var(--color-chart-hover-bar)" }}
             isAnimationActive={false}
           />
           <Bar dataKey="count" fill="var(--color-mist)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>
@@ -40,7 +40,7 @@ export function DealsWonChart({ months, year }: { months: MonthFigure[]; year: (
               dataKey="count"
               position="top"
               offset={7}
-              fill="#fff"
+              fill="var(--color-white)"
               fontSize={12}
               fontWeight={600}
               fontFamily="var(--font-mono)"

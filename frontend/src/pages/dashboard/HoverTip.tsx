@@ -16,7 +16,7 @@ export function useHoverTip() {
   });
   const node: ReactNode = tip ? (
     <div
-      className="pointer-events-none fixed z-30 rounded-lg bg-midnight px-[11px] py-2 text-[13px] leading-[1.4] whitespace-nowrap text-white shadow-[0_0_0_2px_#fff]"
+      className="pointer-events-none fixed z-30 rounded-lg bg-midnight px-[11px] py-2 text-[13px] leading-[1.4] whitespace-nowrap text-white shadow-tip"
       style={{ left: Math.min(tip.x + 14, window.innerWidth - 180), top: Math.max(8, tip.y - 56) }}
       role="tooltip"
     >

@@ -44,7 +44,7 @@ export function ConfirmDelete({
       description={description}
     >
       {error ? (
-        <p role="alert" className="mt-4 text-[14px] font-medium text-raspberry-dark">
+        <p role="alert" className="mt-4 text-[14px] font-medium text-raspberry-text">
           {error}
         </p>
       ) : null}

@@ -24,7 +24,7 @@ export function Field({
       <label htmlFor={id} className="text-[14px] font-semibold">
         {label}
         {required ? (
-          <span className="ml-0.5 text-raspberry-dark" aria-hidden>
+          <span className="ml-0.5 text-raspberry-text" aria-hidden>
             *
           </span>
         ) : null}
@@ -32,7 +32,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-[13.5px] font-medium text-raspberry-dark" role="alert">
+        <p id={`${id}-error`} className="text-[13.5px] font-medium text-raspberry-text" role="alert">
           {error}
         </p>
       ) : hint ? (

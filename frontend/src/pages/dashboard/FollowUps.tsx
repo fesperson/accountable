@@ -38,7 +38,7 @@ export function FollowUps({ followUps, onDone }: { followUps: Activity[]; onDone
                 data-testid="follow-up"
               >
                 <span
-                  className={cn("text-[14px] font-semibold", f.follow_up_status === "overdue" && "text-raspberry-dark")}
+                  className={cn("text-[14px] font-semibold", f.follow_up_status === "overdue" && "text-raspberry-text")}
                 >
                   {followUpLabel(f.days_away ?? 0)}
                 </span>
@@ -61,7 +61,7 @@ export function FollowUps({ followUps, onDone }: { followUps: Activity[]; onDone
                   type="button"
                   onClick={() => onDone(f)}
                   aria-label={`Mark done: ${f.description}`}
-                  className="flex cursor-pointer items-center gap-[5px] rounded-full bg-light py-[7px] pr-3.5 pl-2.5 text-[13.5px] font-semibold hover:bg-green"
+                  className="flex cursor-pointer items-center gap-[5px] rounded-full bg-light py-[7px] pr-3.5 pl-2.5 text-[13.5px] font-semibold hover:bg-green hover:text-midnight"
                 >
                   <Check size={16} strokeWidth={1.8} aria-hidden />
                   Done

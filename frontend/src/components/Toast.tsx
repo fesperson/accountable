@@ -33,13 +33,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={message.id}
             data-testid="toast"
             className={`pointer-events-auto flex max-w-[560px] items-center gap-2.5 rounded-xl px-4 py-3 font-semibold shadow-dialog animate-[toast-in_160ms_ease-out] ${
-              message.tone === "error" ? "bg-raspberry-dark text-white" : "bg-midnight text-white"
+              message.tone === "error" ? "bg-raspberry-dark text-white" : "bg-message text-message-text"
             }`}
           >
             {message.tone === "error" ? (
               <CircleAlert size={18} aria-hidden />
             ) : (
-              <Check size={18} className="text-green" aria-hidden />
+              <Check size={18} className="text-message-tick" aria-hidden />
             )}
             {message.text}
           </div>

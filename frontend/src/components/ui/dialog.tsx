@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const overlay = "fixed inset-0 z-40 bg-midnight/45 animate-[fade-in_120ms_ease-out]";
 const content =
-  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[18px] bg-white p-7 shadow-dialog animate-[dialog-in_140ms_ease-out] focus:outline-none";
+  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[18px] bg-panel p-7 shadow-dialog animate-[dialog-in_140ms_ease-out] focus:outline-none";
 
 export function DialogFrame({
   open,

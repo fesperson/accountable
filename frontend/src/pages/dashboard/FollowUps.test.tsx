@@ -44,8 +44,8 @@ test("each can be marked done", async () => {
   expect(screen.queryByRole("button", { name: /Show \d+ more/ })).not.toBeInTheDocument();
 });
 
-test("overdue ones are in dark Raspberry", () => {
+test("overdue ones are in Raspberry text", () => {
   render(<FollowUps followUps={fourteen.slice(0, 5)} onDone={vi.fn()} />, { wrapper: MemoryRouter });
-  expect(screen.getByText("6 days overdue")).toHaveClass("text-raspberry-dark");
-  expect(screen.getByText("Today")).not.toHaveClass("text-raspberry-dark");
+  expect(screen.getByText("6 days overdue")).toHaveClass("text-raspberry-text");
+  expect(screen.getByText("Today")).not.toHaveClass("text-raspberry-text");
 });

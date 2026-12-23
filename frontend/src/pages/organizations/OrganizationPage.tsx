@@ -137,7 +137,7 @@ function Organization({ org }: { org: OrganizationDetail }) {
                     <StageBadge stage={d.stage} />
                     {d.is_late ? <LateBadge /> : null}
                   </span>
-                  <span className={`num text-right text-[13px] ${d.is_late ? "text-raspberry-dark" : "text-soft"}`}>
+                  <span className={`num text-right text-[13px] ${d.is_late ? "text-raspberry-text" : "text-soft"}`}>
                     {formatDate(d.close_date)}
                   </span>
                 </li>

@@ -1,16 +1,46 @@
-// Reads the colors in index.css and checks them against spec section 4 (C1, C2).
+// Reads the colors in index.css and checks them, in both modes, against spec section 4 (C1, C2, C12 to C14).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 
-const css = fs.readFileSync(path.join(__dirname, "index.css"), "utf8");
-const colors: Record<string, string> = Object.fromEntries(
-  [...css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex.toLowerCase()]),
-);
+type Colors = Record<string, string>;
 
-function luminance(hex: string): number {
+const css = fs.readFileSync(path.join(__dirname, "index.css"), "utf8");
+
+/** The color tokens written between a selector's braces, exactly as they're written. */
+function tokensIn(selector: string): Colors {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`index.css has no ${selector}`);
+  // Neither block has braces inside it, so the first closing one ends it
+  const block = css.slice(start, css.indexOf("\n}", start));
+  return Object.fromEntries(
+    [...block.matchAll(/--color-([a-z-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+// Each mode is read separately. Dark mode only lists what changes, and gets everything else from light mode.
+const written = { light: tokensIn("@theme"), dark: { ...tokensIn("@theme"), ...tokensIn(':root[data-theme="dark"]') } };
+
+/** A token as a hex color. It works out `var()`, and the mixes with white or black behind badges and errors. */
+function hex(colors: Colors, value: string): string {
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
+  if (value === "white") return "#ffffff";
+  if (value === "black") return "#000000";
+  const token = /^var\(--color-([a-z-]+)\)$/.exec(value);
+  if (token) return hex(colors, colors[token[1]]);
+  const mix = /^color-mix\(in srgb, (.+) (\d+)%, (white|black)\)$/.exec(value);
+  if (!mix) throw new Error(`Not a color this test can read: ${value}`);
+  const [color, base] = [hex(colors, mix[1]), hex(colors, mix[3])];
+  const share = Number(mix[2]) / 100;
+  const channels = [1, 3, 5].map((i) =>
+    Math.round(parseInt(color.slice(i, i + 2), 16) * share + parseInt(base.slice(i, i + 2), 16) * (1 - share)),
+  );
+  return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function luminance(color: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -21,71 +51,181 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-describe("stage colors", () => {
-  test("each stage has the color in section 4", () => {
-    expect(colors["stage-new"]).toBe("#06d6a0");
-    expect(colors["stage-qualified"]).toBe("#ffc145");
-    expect(colors["stage-proposal"]).toBe("#f78c6b");
-    expect(colors["stage-negotiation"]).toBe("#118ab2");
-    expect(colors["stage-negotiation-head"]).toBe("#0e7090");
-    expect(colors["stage-won"]).toBe("#073b4c");
-    expect(colors["stage-lost"]).toBe("#5b7680");
-  });
-  test("Won is Midnight, Lost is gray, and no stage uses Raspberry", () => {
-    expect(colors["stage-won"]).toBe(colors.midnight);
-    const stageColors = Object.entries(colors)
-      .filter(([name]) => name.startsWith("stage-"))
-      .map(([, hex]) => hex);
-    expect(stageColors).not.toContain(colors.raspberry);
-    expect(stageColors).not.toContain(colors["raspberry-dark"]);
-  });
-  test("the page below the band is pale Sea Mist (C12)", () => {
-    expect(colors.page).toBe("#e6eced");
-    expect(colors.light).toBe("#f0f4f5");
+const MODES = ["light", "dark"] as const;
+const color = (mode: (typeof MODES)[number], name: string) => {
+  const value = written[mode][name];
+  if (!value) throw new Error(`index.css has no --color-${name}`);
+  return hex(written[mode], value);
+};
+
+/** Every light value, so that a change for dark mode can't alter light mode by accident. */
+const LIGHT: Colors = {
+  white: "#ffffff",
+  transparent: "transparent",
+  current: "currentColor",
+  midnight: "#073b4c",
+  mist: "#cdd8db",
+  green: "#06d6a0",
+  marigold: "#ffc145",
+  coral: "#f78c6b",
+  cerulean: "#118ab2",
+  raspberry: "#ef476f",
+  grid: "#1f4f5f",
+  "chart-axis": "#47656f",
+  "chart-hover-line": "rgba(205, 216, 219, 0.35)",
+  "chart-hover-bar": "rgba(205, 216, 219, 0.08)",
+  page: "#e6eced",
+  panel: "#ffffff",
+  light: "#f0f4f5",
+  add: "#e1e9eb",
+  list: "#ffffff",
+  "list-active": "#f0f4f5",
+  selected: "#ffffff",
+  "row-hover": "#f7f9fa",
+  drop: "#f7f9fa",
+  line: "#cdd8db",
+  scrollbar: "#b9c8cd",
+  ink: "#073b4c",
+  soft: "#47656f",
+  outline: "#5b7680",
+  "green-text": "#067a5c",
+  "cerulean-dark": "#0e7090",
+  "cerulean-text": "#0e7090",
+  "raspberry-dark": "#c2224a",
+  "raspberry-text": "#c2224a",
+  "marigold-text": "#8a5a00",
+  "coral-text": "#a8452a",
+  "status-qualified": "color-mix(in srgb, var(--color-marigold) 22%, white)",
+  "status-customer": "color-mix(in srgb, var(--color-green) 18%, white)",
+  "error-box": "color-mix(in srgb, var(--color-raspberry) 10%, white)",
+  "delete-hover": "color-mix(in srgb, var(--color-raspberry) 12%, white)",
+  message: "#073b4c",
+  "message-text": "#ffffff",
+  "message-tick": "#06d6a0",
+  "stage-icon": "#073b4c",
+  "stage-icon-text": "#ffffff",
+  "stage-new": "#06d6a0",
+  "stage-qualified": "#ffc145",
+  "stage-proposal": "#f78c6b",
+  "stage-negotiation": "#118ab2",
+  "stage-negotiation-head": "#0e7090",
+  "stage-won": "#073b4c",
+  "stage-won-text": "#ffffff",
+  "stage-lost": "#5b7680",
+  "shade-near": "rgba(7, 59, 76, 0.08)",
+  "shade-far": "rgba(7, 59, 76, 0.07)",
+  "shade-dialog": "rgba(7, 59, 76, 0.25)",
+  "shade-selected": "rgba(7, 59, 76, 0.12)",
+  "drag-ring": "color-mix(in oklab, #073b4c 10%, transparent)",
+};
+
+describe("light mode", () => {
+  test("every color is what it was before dark mode", () => {
+    expect(written.light).toEqual(LIGHT);
   });
 });
 
-describe("contrast of at least 4.5:1", () => {
-  const white = "#ffffff";
-  const pairs: [string, string, string][] = [
-    ["Midnight text on white", colors.ink, white],
-    ["Midnight text on light", colors.ink, colors.light],
-    ["Midnight text on the page", colors.ink, colors.page],
-    ["Midnight text on Add deal buttons", colors.ink, colors.add],
-    ["gray text on white", colors.soft, white],
-    ["gray text on light", colors.soft, colors.light],
-    ["gray text on the page", colors.soft, colors.page],
-    ["dark green links on white", colors["green-text"], white],
-    ["dark green links on light", colors["green-text"], colors.light],
-    ["dark Cerulean on white", colors["cerulean-dark"], white],
-    ["dark Cerulean on light", colors["cerulean-dark"], colors.light],
-    ["white on dark Cerulean", white, colors["cerulean-dark"]],
-    ["dark Raspberry on white", colors["raspberry-dark"], white],
-    ["dark Raspberry on light", colors["raspberry-dark"], colors.light],
-    ["white on dark Raspberry", white, colors["raspberry-dark"]],
-    ["Marigold text on white", colors["marigold-text"], white],
-    ["Marigold text on light", colors["marigold-text"], colors.light],
-    ["Coral text on white", colors["coral-text"], white],
-    ["Coral text on light", colors["coral-text"], colors.light],
-    ["Midnight on Sea Green buttons", colors.ink, colors.green],
-    ["Sea Mist on Midnight in the band", colors.mist, colors.midnight],
-    ["Sea Green on Midnight in the band", colors.green, colors.midnight],
-    ["white on Midnight", white, colors.midnight],
-    ["Midnight on the New heading", colors.ink, colors["stage-new"]],
-    ["Midnight on the Qualified heading", colors.ink, colors["stage-qualified"]],
-    ["Midnight on the Proposal heading", colors.ink, colors["stage-proposal"]],
-    ["white on the Negotiation heading", white, colors["stage-negotiation-head"]],
-    ["white on the Won heading", white, colors["stage-won"]],
-    ["white on the Lost heading", white, colors["stage-lost"]],
-  ];
-  test.each(pairs)("%s", (_label, text, background) => {
-    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+describe("dark mode", () => {
+  test("the surfaces and text are the ones in section 4", () => {
+    const expected: Colors = {
+      page: "#04232e",
+      panel: "#000000",
+      light: "#0e3542",
+      add: "#174857",
+      list: "#0e3542",
+      "list-active": "#174857",
+      ink: "#cdd8db",
+      soft: "#9db2b9",
+      outline: "#5b7680",
+      "green-text": "#5fe6c0",
+      "cerulean-dark": "#0e7090",
+      "cerulean-text": "#5cc0e0",
+      "raspberry-dark": "#c2224a",
+      "raspberry-text": "#ff8fa8",
+      "marigold-text": "#ffd27a",
+      "coral-text": "#faa88f",
+      message: "#cdd8db",
+      "message-text": "#073b4c",
+    };
+    expect(Object.fromEntries(Object.keys(expected).map((name) => [name, color("dark", name)]))).toEqual(expected);
+  });
+  test("it only changes colors that light mode has too", () => {
+    expect(Object.keys(written.dark).sort()).toEqual(Object.keys(LIGHT).sort());
+  });
+  test("the brand's own colors, and the charts in the band, stay the same", () => {
+    const same = ["white", "midnight", "mist", "green", "marigold", "coral", "cerulean", "raspberry"];
+    const charts = Object.keys(LIGHT).filter((name) => name === "grid" || name.startsWith("chart-"));
+    for (const name of [...same, ...charts]) expect(written.dark[name], name).toBe(LIGHT[name]);
+  });
+});
+
+describe("stage colors", () => {
+  test("only Won changes in dark mode, to Sea Mist with Midnight text (C14)", () => {
+    const stages = Object.keys(LIGHT).filter((name) => /^stage-(?!icon)/.test(name));
+    const changed = stages.filter((name) => written.dark[name] !== written.light[name]);
+    expect(changed).toEqual(["stage-won", "stage-won-text"]);
+    expect(color("light", "stage-won")).toBe(color("light", "midnight"));
+    expect(color("dark", "stage-won")).toBe(color("dark", "mist"));
+    expect(color("dark", "stage-won-text")).toBe(color("dark", "midnight"));
+  });
+  test.each(MODES)("no stage uses Raspberry in %s mode", (mode) => {
+    const stages = Object.keys(LIGHT).filter((name) => name.startsWith("stage-"));
+    const used = stages.map((name) => color(mode, name));
+    expect(used).not.toContain(color(mode, "raspberry"));
+    expect(used).not.toContain(color(mode, "raspberry-dark"));
+  });
+});
+
+/** Every text token, with the backgrounds it's used on. */
+const TEXT_ON: [text: string, backgrounds: string[]][] = [
+  ["ink", ["panel", "light", "page", "add", "list", "list-active", "selected", "row-hover", "drop"]],
+  ["soft", ["panel", "light", "page", "list", "list-active", "row-hover"]],
+  ["green-text", ["panel", "light", "list", "list-active", "row-hover", "status-customer"]],
+  ["cerulean-text", ["panel", "light"]],
+  ["raspberry-text", ["panel", "light", "row-hover", "error-box", "delete-hover"]],
+  ["marigold-text", ["panel", "light", "status-qualified"]],
+  ["coral-text", ["panel", "light"]],
+  ["message-text", ["message"]],
+  ["white", ["midnight", "cerulean-dark", "raspberry-dark", "stage-negotiation-head", "stage-lost"]],
+  ["midnight", ["green", "stage-new", "stage-qualified", "stage-proposal"]],
+  ["stage-won-text", ["stage-won"]],
+  ["stage-icon-text", ["stage-icon"]],
+  ["mist", ["midnight"]],
+  ["green", ["midnight"]],
+];
+
+describe.each(MODES)("contrast in %s mode", (mode) => {
+  const pairs = TEXT_ON.flatMap(([text, backgrounds]) => backgrounds.map((background) => [text, background]));
+  test.each(pairs)("%s on %s is at least 4.5:1", (text, background) => {
+    expect(contrast(color(mode, text), color(mode, background))).toBeGreaterThanOrEqual(4.5);
+  });
+  test("text box outlines, and a message's tick, are at least 3:1", () => {
+    expect(contrast(color(mode, "outline"), color(mode, "panel"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(color(mode, "message-tick"), color(mode, "message"))).toBeGreaterThanOrEqual(3);
   });
   test("the band's own figures from the spec", () => {
-    expect(contrast(colors.mist, colors.midnight)).toBeCloseTo(8.3, 0);
-    expect(contrast(colors.green, colors.midnight)).toBeCloseTo(6.4, 0);
+    expect(contrast(color(mode, "mist"), color(mode, "midnight"))).toBeCloseTo(8.3, 0);
+    expect(contrast(color(mode, "green"), color(mode, "midnight"))).toBeCloseTo(6.4, 0);
   });
-  test("text box outlines stand out from white (3:1 for outlines)", () => {
-    expect(contrast(colors.outline, white)).toBeGreaterThanOrEqual(3);
-  });
+});
+
+test("in dark mode, every text color is readable on the page, panels, cards and Add deal buttons (section 4)", () => {
+  const texts = ["ink", "soft", "green-text", "cerulean-text", "raspberry-text", "marigold-text", "coral-text"];
+  for (const text of texts) {
+    for (const background of ["page", "panel", "light", "add"]) {
+      const ratio = contrast(color("dark", text), color("dark", background));
+      expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test("components never write a color themselves, so colors stay in index.css", () => {
+  const files = fs
+    .readdirSync(__dirname, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+  expect(files.length).toBeGreaterThan(40);
+  // A color code, `rgba(` or `rgb(`, or a mix with white or black
+  const colorCode = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b|\brgba?\(|,\s*(?:white|black)\s*\)/i;
+  const found = files.filter((file) => colorCode.test(fs.readFileSync(path.join(__dirname, file), "utf8")));
+  expect(found).toEqual([]);
 });

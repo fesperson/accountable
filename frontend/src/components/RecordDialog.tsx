@@ -30,12 +30,12 @@ export function RecordDialog({
     <DialogFrame open={open} onOpenChange={onOpenChange} title={title} description={description}>
       <form onSubmit={onSubmit} noValidate>
         <p className="-mt-2 mb-4 text-[13px] text-soft">
-          Fields marked <span className="font-semibold text-raspberry-dark">*</span> are required.
+          Fields marked <span className="font-semibold text-raspberry-text">*</span> are required.
         </p>
         {error ? (
           <p
             role="alert"
-            className="mb-4 rounded-lg bg-[color-mix(in_srgb,var(--color-raspberry)_10%,white)] px-3 py-2.5 text-[14px] font-medium text-raspberry-dark"
+            className="mb-4 rounded-lg bg-error-box px-3 py-2.5 text-[14px] font-medium text-raspberry-text"
           >
             {error}
           </p>

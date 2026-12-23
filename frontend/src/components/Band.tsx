@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", end: true },
@@ -10,7 +11,10 @@ const SECTIONS = [
   { to: "/pipeline", label: "Pipeline" },
 ];
 
-/** The Midnight band at the top of every screen: Accountable, the five sections, then the screen's own title and figures. */
+/**
+ * The Midnight band at the top of every screen: Accountable, the five sections, the light or dark mode button,
+ * then the screen's own title and figures.
+ */
 export function Band({ children, tight }: { children?: ReactNode; tight?: boolean }) {
   return (
     <div className={cn("band bg-midnight text-white", tight ? "px-6" : "px-10")}>
@@ -35,6 +39,7 @@ export function Band({ children, tight }: { children?: ReactNode; tight?: boolea
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </header>
       {children}
     </div>
@@ -64,7 +69,7 @@ export function usePageTitle(title: string) {
   }, [title]);
 }
 
-/** A screen with its band and the pale Sea Mist page below. */
+/** A screen with its band and the page below. */
 export function Page({ band, children, title }: { band: ReactNode; children: ReactNode; title: string }) {
   usePageTitle(title);
   return (
@@ -81,7 +86,7 @@ export function Panel({
   ...props
 }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <section className={cn("rounded-[var(--radius-panel)] bg-white px-[30px] py-7 shadow-panel", className)} {...props}>
+    <section className={cn("rounded-[var(--radius-panel)] bg-panel px-[30px] py-7 shadow-panel", className)} {...props}>
       {children}
     </section>
   );

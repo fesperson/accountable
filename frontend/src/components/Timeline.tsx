@@ -84,7 +84,7 @@ export function TimelineList({
                     entry.follow_up_done
                       ? "text-green-text"
                       : entry.follow_up_status === "overdue"
-                        ? "text-raspberry-dark"
+                        ? "text-raspberry-text"
                         : "text-ink",
                   )}
                 >
@@ -118,7 +118,7 @@ export function TimelineList({
                     type="button"
                     onClick={() => onToggleDone(entry)}
                     aria-label={`Mark done: ${entry.description}`}
-                    className="flex cursor-pointer items-center gap-[5px] rounded-full bg-light py-[7px] pr-3.5 pl-2.5 text-[13.5px] font-semibold hover:bg-green"
+                    className="flex cursor-pointer items-center gap-[5px] rounded-full bg-light py-[7px] pr-3.5 pl-2.5 text-[13.5px] font-semibold hover:bg-green hover:text-midnight"
                   >
                     <Check size={16} aria-hidden />
                     Done
@@ -137,7 +137,7 @@ export function TimelineList({
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-raspberry-dark hover:bg-[color-mix(in_srgb,var(--color-raspberry)_12%,white)]"
+                className="text-raspberry-text hover:bg-delete-hover"
                 onClick={() => onDelete(entry)}
                 aria-label={`Delete activity: ${entry.description}`}
                 title="Delete"

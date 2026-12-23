@@ -32,7 +32,7 @@ export function ActivityIcon({ type, className }: { type: ActivityType | "stage"
     <span
       className={cn(
         "grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full",
-        type === "stage" ? "bg-midnight text-white" : "bg-light text-ink",
+        type === "stage" ? "bg-stage-icon text-stage-icon-text" : "bg-light text-ink",
         className,
       )}
       aria-hidden

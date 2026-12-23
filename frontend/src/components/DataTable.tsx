@@ -117,7 +117,7 @@ export function DataTable<T extends { id: number }>({
             <Button
               variant="ghost"
               size="icon"
-              className="text-raspberry-dark hover:bg-[color-mix(in_srgb,var(--color-raspberry)_12%,white)]"
+              className="text-raspberry-text hover:bg-delete-hover"
               aria-label={`Delete ${nameOf(row.original)}`}
               title="Delete"
               onClick={() => onDelete(row.original)}
@@ -164,7 +164,7 @@ export function DataTable<T extends { id: number }>({
             value={state.q}
             onChange={(e) => update({ q: e.target.value, page: 1 })}
             placeholder={`Search ${noun.many}`}
-            className="h-10 w-full rounded-lg border border-outline bg-white pr-3 pl-9 text-[15px] placeholder:text-soft/70"
+            className="h-10 w-full rounded-lg border border-outline bg-panel pr-3 pl-9 text-[15px] placeholder:text-soft/70"
           />
         </label>
         {filter ? (
@@ -180,7 +180,7 @@ export function DataTable<T extends { id: number }>({
                   onClick={() => update({ status: option.value, page: 1 })}
                   className={cn(
                     "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px] font-semibold",
-                    active ? "bg-white text-ink shadow-[0_1px_2px_rgba(7,59,76,.12)]" : "text-soft hover:text-ink",
+                    active ? "bg-selected text-ink shadow-selected" : "text-soft hover:text-ink",
                   )}
                 >
                   {option.label}
@@ -226,7 +226,7 @@ export function DataTable<T extends { id: number }>({
                       key={header.id}
                       aria-sort={active ? (state.direction === "asc" ? "ascending" : "descending") : "none"}
                       className={cn(
-                        "border-b border-mist pb-2.5 text-[13.5px] font-medium text-soft",
+                        "border-b border-line pb-2.5 text-[13.5px] font-medium text-soft",
                         right ? "text-right" : "text-left",
                       )}
                     >
@@ -264,7 +264,7 @@ export function DataTable<T extends { id: number }>({
           </thead>
           <tbody>
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="border-b border-light last:border-0 hover:bg-[#f7f9fa]">
+              <tr key={row.id} className="border-b border-light last:border-0 hover:bg-row-hover">
                 {row.getVisibleCells().map((cell) => {
                   const column = columns.find((c) => c.id === cell.column.id);
                   const right = column?.align === "right";

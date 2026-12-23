@@ -5,7 +5,8 @@
 @import "tailwindcss";
 
 /* The brand, and the only place colors are written. Values come from docs/spec.md section 4
-   and docs/mockups/2-midnight-final.html. */
+   and docs/mockups/2-midnight-final.html. Components use a token by its job, such as `bg-panel`, and never
+   name a color or a mode themselves. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -21,23 +22,53 @@
   --color-cerulean: #118ab2;
   --color-raspberry: #ef476f;
 
+  /* The band's charts, on Midnight in both modes */
+  --color-grid: #1f4f5f; /* grid lines */
+  --color-chart-axis: #47656f; /* the line under the deals won bars */
+  --color-chart-hover-line: rgba(205, 216, 219, 0.35);
+  --color-chart-hover-bar: rgba(205, 216, 219, 0.08);
+
   /* Surfaces */
   --color-page: #e6eced; /* pale Sea Mist, below the band (C12) */
+  --color-panel: #ffffff; /* panels, board columns, dialogs, text boxes */
   --color-light: #f0f4f5; /* deal cards, Done buttons, activity icons */
   --color-add: #e1e9eb; /* Add deal buttons */
-  --color-grid: #1f4f5f; /* chart grid lines on Midnight */
+  --color-list: #ffffff; /* a list that opens over a dialog or panel */
+  --color-list-active: #f0f4f5; /* its highlighted item */
+  --color-selected: #ffffff; /* the selected button in a filter */
+  --color-row-hover: #f7f9fa; /* a table row under the pointer */
+  --color-drop: #f7f9fa; /* a board column a card is held over */
+  --color-line: #cdd8db; /* the line under a table's headings and a list's search box */
+  --color-scrollbar: #b9c8cd;
 
   /* Text */
   --color-ink: #073b4c;
   --color-soft: #47656f;
   --color-outline: #5b7680;
 
-  /* Darker shades for small text and labels (C2) */
+  /* Darker shades for small text and labels (C2). The two `-dark` ones are fills behind white text. */
   --color-green-text: #067a5c;
   --color-cerulean-dark: #0e7090;
+  --color-cerulean-text: #0e7090;
   --color-raspberry-dark: #c2224a;
+  --color-raspberry-text: #c2224a;
   --color-marigold-text: #8a5a00;
   --color-coral-text: #a8452a;
+
+  /* Pale backgrounds */
+  --color-status-qualified: color-mix(in srgb, var(--color-marigold) 22%, white);
+  --color-status-customer: color-mix(in srgb, var(--color-green) 18%, white);
+  --color-error-box: color-mix(in srgb, var(--color-raspberry) 10%, white);
+  --color-delete-hover: color-mix(in srgb, var(--color-raspberry) 12%, white);
+
+  /* Short messages, such as "Deal saved" */
+  --color-message: #073b4c;
+  --color-message-text: #ffffff;
+  --color-message-tick: #06d6a0;
+
+  /* The round icon for a stage change */
+  --color-stage-icon: #073b4c;
+  --color-stage-icon-text: #ffffff;
 
   /* Stages (C1) */
   --color-stage-new: #06d6a0;
@@ -46,6 +77,7 @@
   --color-stage-negotiation: #118ab2;
   --color-stage-negotiation-head: #0e7090;
   --color-stage-won: #073b4c;
+  --color-stage-won-text: #ffffff; /* on Won's column heading */
   --color-stage-lost: #5b7680;
 
   --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
@@ -57,12 +89,74 @@
   --radius-card: 11px;
   --radius-button: 9px;
 
-  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.08), 0 6px 20px rgba(7, 59, 76, 0.07);
-  --shadow-dialog: 0 10px 40px rgba(7, 59, 76, 0.25);
+  /* Tailwind copies a shadow's sizes into each class, so only its colors can change with the mode */
+  --color-shade-near: rgba(7, 59, 76, 0.08);
+  --color-shade-far: rgba(7, 59, 76, 0.07);
+  --color-shade-dialog: rgba(7, 59, 76, 0.25);
+  --color-shade-selected: rgba(7, 59, 76, 0.12);
+  --color-drag-ring: color-mix(in oklab, #073b4c 10%, transparent); /* around a card being dragged */
+  --shadow-panel: 0 1px 3px var(--color-shade-near), 0 6px 20px var(--color-shade-far);
+  --shadow-dialog: 0 10px 40px var(--color-shade-dialog);
+  --shadow-selected: 0 1px 2px var(--color-shade-selected);
+  --shadow-tip: 0 0 0 2px var(--color-white); /* the white outline around a chart's figures */
+}
+
+/* Dark mode: `data-theme="dark"` on <html>, set by index.html and lib/theme.ts. It lists only the colors that
+   change (C13, C14). Everything else, such as the band and its charts, is the same in both modes. */
+:root[data-theme="dark"] {
+  /* The browser's own parts: scrollbars, date pickers and form controls */
+  color-scheme: dark;
+
+  /* Surfaces: panels are darker than the page, and cards and controls are lighter than both */
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-light: #0e3542;
+  --color-add: #174857;
+  --color-list: #0e3542; /* the card color, so its edge shows against a black panel */
+  --color-list-active: #174857;
+  --color-selected: #174857;
+  --color-row-hover: #08222a;
+  --color-drop: #08222a;
+  --color-line: #1f4f5f;
+  --color-scrollbar: #2f5a68;
+
+  /* Text */
+  --color-ink: #cdd8db;
+  --color-soft: #9db2b9;
+  --color-green-text: #5fe6c0;
+  --color-cerulean-text: #5cc0e0;
+  --color-raspberry-text: #ff8fa8;
+  --color-marigold-text: #ffd27a;
+  --color-coral-text: #faa88f;
+
+  /* Dark tinted backgrounds, a little stronger than light mode's so they show on black */
+  --color-status-qualified: color-mix(in srgb, var(--color-marigold) 22%, black);
+  --color-status-customer: color-mix(in srgb, var(--color-green) 22%, black);
+  --color-error-box: color-mix(in srgb, var(--color-raspberry) 22%, black);
+  --color-delete-hover: color-mix(in srgb, var(--color-raspberry) 26%, black);
+
+  /* Messages and the stage change icon swap: Midnight on Sea Mist */
+  --color-message: #cdd8db;
+  --color-message-text: #073b4c;
+  --color-message-tick: #067a5c;
+  --color-stage-icon: #cdd8db;
+  --color-stage-icon-text: #073b4c;
+
+  /* Midnight would barely show on black */
+  --color-stage-won: #cdd8db;
+  --color-stage-won-text: #073b4c;
+
+  /* Panels have no shadow, because it wouldn't show */
+  --color-shade-near: transparent;
+  --color-shade-far: transparent;
+  --color-shade-dialog: rgba(0, 0, 0, 0.6);
+  --color-shade-selected: transparent;
+  --color-drag-ring: #cdd8db;
 }
 
 @layer base {
   html {
+    color-scheme: light;
     background: var(--color-page);
   }
   body {
@@ -97,7 +191,7 @@
 
 @utility thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b9c8cd transparent;
+  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

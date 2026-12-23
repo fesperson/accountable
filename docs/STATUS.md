@@ -120,3 +120,11 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 - **The arrow keys now move a card between columns where scrollbars take up space**, as on Windows, Linux and a Mac with a mouse. The first run on GitHub's Linux runner found this: the drag library didn't allow for the space the card list kept on its left, so the move did nothing. A wrapper around the list keeps that space now (`Column.tsx`). `e2e/scrollbars.spec.ts` makes scrollbars take up space on every computer, and fails on the old code.
 - The Add deal button keeps the same scrollbar space as the cards, so they line up there too.
 - `screens.spec.ts` allows for the scrollbar's width, as spec section 9 does.
+
+## Dark mode, December 23
+
+- A button at the far right of the top bar switches between light and dark mode (M1 to M3, C13, C14). The app starts in light mode and remembers the choice in the browser. `docs/changes/dark-mode/` has the intent, the plan, and screenshots of the dashboard and the pipeline in both modes.
+- `data-theme="dark"` on `<html>` swaps the color tokens in `index.css`. A script in `index.html` sets it before anything is drawn, and `lib/theme.ts` changes it when the button (`components/ThemeToggle.tsx`) is used.
+- Colors that did two jobs are now separate tokens, such as `panel` for a white surface and `white` for text on dark colors, or `raspberry-text` and the `raspberry-dark` fill. No component writes a color itself, and `theme.test.ts` checks that. It also checks every light value, and the contrast of text in both modes.
+- Light mode was compared with screenshots from before the change, at 1280 and 1440 wide. With the button hidden, the pages checked were identical.
+- Choices the spec leaves open: in dark mode a card being dragged has a Sea Mist ring, because its shadow barely shows, and a stage change's icon is Midnight on Sea Mist, like the messages.

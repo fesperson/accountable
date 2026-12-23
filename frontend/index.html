@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Sets a remembered dark mode before anything is drawn, so there's no flash of light mode (M3).
+      // `colorScheme` makes the browser's own blank page dark while the styles are still loading.
+      // src/lib/theme.ts stores the choice under the same name when the button is used.
+      try {
+        if (localStorage.getItem("accountable-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch {
+        // The browser may block storage. The app then starts in light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

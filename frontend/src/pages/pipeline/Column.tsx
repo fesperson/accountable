@@ -40,7 +40,7 @@ export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps)
   const style = STAGE_STYLE[stage];
   return (
     <section
-      className="flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-column)] bg-white shadow-panel"
+      className="flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-column)] bg-panel shadow-panel"
       aria-label={`${STAGE_NAMES[stage]}, ${plural(f.count, "deal")}`}
       data-testid={`column-${stage}`}
     >
@@ -79,7 +79,7 @@ export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps)
         <button
           type="button"
           onClick={() => onAdd(stage)}
-          className="flex w-full cursor-pointer items-center justify-center gap-[5px] rounded-[var(--radius-button)] bg-add p-2 text-[13.5px] font-semibold hover:bg-green"
+          className="flex w-full cursor-pointer items-center justify-center gap-[5px] rounded-[var(--radius-button)] bg-add p-2 text-[13.5px] font-semibold hover:bg-green hover:text-midnight"
           aria-label={`Add deal to ${STAGE_NAMES[stage]}`}
           data-testid="add-deal"
         >
@@ -94,7 +94,7 @@ export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps)
           // the drag library doesn't allow for space on the left. It would think the cards stick out of the column,
           // and the arrow keys wouldn't move a card to another one.
           <div
-            className={`thin-scroll flex min-h-[60px] flex-1 overflow-hidden [direction:rtl] [scrollbar-gutter:stable] ${snapshot.isDraggingOver ? "bg-[#f7f9fa]" : ""}`}
+            className={`thin-scroll flex min-h-[60px] flex-1 overflow-hidden [direction:rtl] [scrollbar-gutter:stable] ${snapshot.isDraggingOver ? "bg-drop" : ""}`}
           >
             <div
               ref={provided.innerRef}

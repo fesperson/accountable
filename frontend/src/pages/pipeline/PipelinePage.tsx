@@ -49,7 +49,7 @@ export function PipelinePage() {
         ) : (
           <div className="grid h-full grid-cols-6 gap-3" aria-busy="true" aria-label="Loading">
             {STAGES.map((s) => (
-              <div key={s} className="rounded-[var(--radius-column)] bg-white p-3 shadow-panel">
+              <div key={s} className="rounded-[var(--radius-column)] bg-panel p-3 shadow-panel">
                 <Bone className="mb-4 h-16 w-full" />
                 {[0, 1, 2].map((i) => (
                   <Bone key={i} className="mb-2 h-24 w-full" />
