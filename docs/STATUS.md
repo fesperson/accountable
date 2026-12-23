@@ -1,6 +1,6 @@
-The MVP is built, following `docs/plan.md`. Every automated check in the plan's Proof section passes. The checks done by hand are still to do (see the end of this file).
+The MVP is built, following `docs/changes/mvp/plan.md`. Every automated check in the plan's Proof section passes. The checks done by hand are still to do (see the end of this file).
 
-- `docs/intent.md` reviewed and updated after an interview about scope, users, constraints and success. The questions it raised are settled; what's left under "Open questions" is for later intents.
+- `docs/changes/mvp/intent.md` reviewed and updated after an interview about scope, users, constraints and success. The questions it raised are settled; what's left under "Open questions" is for later intents.
 - `docs/spec.md` written, with the requirements and the design for the MVP. Its concerns have all been reviewed and settled.
 - Three mockups of the dashboard and pipeline are in `docs/mockups/`, each an HTML file with two screenshots: `1-workday`, `2-midnight` and `3-blocks`.
 - **Mockup 2, Midnight, is chosen.** Its final version, `docs/mockups/2-midnight-final.html` with two `2-midnight-final-*.png` screenshots, is the one the build follows and is compared with. `docs/spec.md` (C12 and sections 3, 4 and 9) describes it. Its colors are kept exactly, with these changes after review:
@@ -9,7 +9,7 @@ The MVP is built, following `docs/plan.md`. Every automated check in the plan's 
   - The Add deal button and the deal cards are centered in their column, 8 pixels from each side.
 - `2-midnight.html` and its screenshots are the earlier version, kept for the record.
 - A fourth mockup, Night (Midnight in the brand's dark mode), was tried and removed.
-- `docs/plan.md` written: the files that change, ten phases of work, the risks and the tests that prove each part.
+- `docs/changes/mvp/plan.md` written: the files that change, ten phases of work, the risks and the tests that prove each part.
 
 ## How to run it
 
@@ -28,7 +28,7 @@ The MVP is built, following `docs/plan.md`. Every automated check in the plan's 
 
 ## Build progress
 
-Following `docs/plan.md`'s order of work.
+Following `docs/changes/mvp/plan.md`'s order of work.
 
 - **Phase 1, skeleton and commands: done.** Root `package.json` with the `frontend/` workspace, `pyproject.toml` and `uv.lock`, `scripts/dev.mjs` (checks Node and uv, installs what's missing, refuses a taken port, starts both servers), Playwright config with its own servers on ports 8100 and 5273. `npm test` runs pytest, Vitest, Node's test runner and Playwright in turn and stops at the first failure.
 - **Phase 2, database and rules: done.** SQLAlchemy Core tables with every constraint, the first Alembic migration (run when the app starts), `rules.py`, error handling in the spec's one shape, and the security middleware.
@@ -72,7 +72,7 @@ Fixes:
 - **Editing an activity sends only the fields that changed** (spec section 5), and an untouched time isn't sent back without its seconds. `ActivityDialog.test.tsx` checks it.
 - **`npm run dev` stops with a message if the frontend doesn't start**, instead of printing the address anyway. The wait is `waitForReply` in `scripts/platform.mjs`, tested in `dev.test.mjs`.
 
-Two features were built after the review, then rolled back to keep this release to the MVP as specified: an organization's timeline, and adding a new organization from the add deal form. They are listed under "Possible future additions" in `docs/intent.md`, for a later intent.
+Two features were built after the review, then rolled back to keep this release to the MVP as specified: an organization's timeline, and adding a new organization from the add deal form. They are listed under "Possible future additions" in `docs/changes/mvp/intent.md`, for a later intent.
 
 A second pass over these fixes against `docs/REVIEW.md` found nothing Important. Its nits, all fixed:
 
@@ -80,3 +80,9 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 - `ActivityDialog.tsx` decides between logging and editing once, not twice.
 - `dev.test.mjs`: `node:http` is imported with the other built-in modules, and the `waitForReply` test uses a port the system gives out, not a fixed one that something else could hold, and waits for its server to close.
 - This file: the list of files that differ from the plan moved out of this section, where it didn't belong, and `records.py` is described once, not twice.
+
+## Docs reorganized for future changes, December 23
+
+- `docs/spec.md` now describes the whole product as it stands today, starting with the problem, and is the first thing to read. It was checked against the code, and small differences were corrected. Its section and requirement numbers are unchanged, because the code and tests refer to them. New ones: L13, R5 and R6.
+- The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`, unedited, as a record. Each later change gets its own folder, `docs/changes/<branch name>/`.
+- `docs/REVIEW.md` now asks the reviewer to flag code that the spec doesn't describe.
