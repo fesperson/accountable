@@ -39,3 +39,7 @@ All are development tools: none reaches the running app. Nothing already here do
 
 - **TypeScript 6 at the root, 7 in `frontend/`.** `typescript-eslint` doesn't support TypeScript 7 yet. ESLint uses the root's copy, and tsc and the build use the frontend's. Remove the root's `typescript` once it's supported.
 - **An npm override for `eslint-plugin-jsx-a11y`.** It works with ESLint 10 but only declares support up to 9. Remove the override once it declares 10.
+
+## CI
+
+`.github/workflows/ci.yml` runs the same `npm run check` on GitHub for every push to any branch, in one job named `check`. gitleaks is installed and run before anything else, so a secret fails the run straight away. The gitleaks version and its checksum are pinned in the workflow and are changed together. If the run fails, the Playwright report is uploaded, when there is one.

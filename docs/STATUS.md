@@ -105,3 +105,8 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 
 - A lefthook pre-commit hook (`lefthook.yml`), set up by `npm install`. It takes about 2 seconds.
 - Two Claude Code hooks (`.claude/settings.json`): `npm run check:quick` when it finishes a turn, and no edits to `.env`. `scripts/hooks.test.mjs` tests both. `docs/changes/harness/plan.md` says how they work and what the `.env` one can't catch.
+
+## CI, December 23
+
+- `.github/workflows/ci.yml` runs on every push to any branch. Its one job, `check`, scans for secrets with gitleaks first, then installs Node and uv and runs `npm run check` with the Chrome on GitHub's runner. It needs no secrets.
+- If it fails in the end-to-end tests, the run's page on GitHub has the Playwright report to download. `playwright.config.ts` writes that report only when `CI` is set.

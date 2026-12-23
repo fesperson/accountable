@@ -14,7 +14,8 @@ export default defineConfig({
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [["list"]],
+  // On GitHub, also write the report that .github/workflows/ci.yml uploads when the run fails
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: `http://localhost:${frontendPort}`,
     channel: "chrome",
