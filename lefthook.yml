@@ -1,0 +1,44 @@
+# Lefthook runs this before every git commit, on the staged files. A failed step stops the commit.
+# The tests are left out so that it stays quick: `npm run check` runs them.
+# `npm install` sets the hook up in .git/hooks, through "prepare" in package.json.
+pre-commit:
+  # One step at a time, stopping at the first that fails, so that the checks see the formatted files
+  piped: true
+  jobs:
+    # 1. Format. stage_fixed adds the formatted files back to the commit.
+    # In a glob here, * also matches the folders below. Each formatter handles different files, so they can run together.
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: Prettier
+            # Prettier skips the files in .prettierignore, and the types it doesn't know
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "backend/*.py"
+            # The first command sorts the imports, as in `npm run format`
+            run: uv run ruff check --select I --fix {staged_files} && uv run ruff format {staged_files}
+            stage_fixed: true
+
+    # 2. Check. These only read the code, so they can run together.
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: ESLint
+            glob: "*.{js,mjs,ts,tsx}"
+            run: npx eslint --no-warn-ignored {staged_files}
+          - name: ruff check
+            glob: "backend/*.py"
+            run: uv run ruff check {staged_files}
+          # A change in one file can break the types in another, so these two check every file
+          - name: tsc
+            glob: "*.{ts,tsx,json}"
+            run: npm run typecheck -w frontend
+          - name: ty
+            glob: ["backend/*.py", "pyproject.toml", "uv.lock"]
+            run: uv run ty check
+          # What's about to be committed. A staged .env is caught too: only the scan of the files on disk allows it.
+          - name: gitleaks
+            run: gitleaks git --staged --no-banner --redact

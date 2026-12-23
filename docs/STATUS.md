@@ -100,3 +100,8 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 - **The deal form no longer loses what was typed** when today's date or a changed deal arrives while it's open. It also sends only what was changed in the form, even if the deal has changed since. `DealDialog.save.test.tsx` checks both. The contact, organization and activity forms still start again if their record changes while they're open.
 - Unit tests added for every page, to reach 80% coverage of the frontend.
 - ESLint shows one warning, which doesn't fail the check: React's compiler rules can't analyze TanStack Table version 8 (`DataTable.tsx`).
+
+## Hooks, December 23
+
+- A lefthook pre-commit hook (`lefthook.yml`), set up by `npm install`. It takes about 2 seconds.
+- Two Claude Code hooks (`.claude/settings.json`): `npm run check:quick` when it finishes a turn, and no edits to `.env`. `scripts/hooks.test.mjs` tests both. `docs/changes/harness/plan.md` says how they work and what the `.env` one can't catch.

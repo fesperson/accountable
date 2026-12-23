@@ -14,6 +14,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run check` runs the formatting, lint, type and secret checks, then all the tests. `npm run check:quick` leaves out the end-to-end tests
+- lefthook runs the formatting, lint, type and secret checks before each git commit. `npm install` sets it up
 - `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 

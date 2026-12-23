@@ -27,6 +27,12 @@ No function may have a cyclomatic complexity over 15. Fix what a check finds in 
 - `npm run check:quick` leaves out the end-to-end tests. Use it while you work
 - `npm run format` fixes the formatting
 
+### Hooks
+
+- **Before each commit**, lefthook formats the staged files, then runs lint, types and gitleaks, but no tests (`lefthook.yml`). `npm install` sets it up. Don't skip it with `--no-verify`
+- **When Claude Code finishes a turn**, `scripts/stop-hook.mjs` runs `npm run check:quick` and sends any failure back once
+- **When Claude Code tries to edit `.env`**, `scripts/protect-env-hook.mjs` blocks it. Only the user edits `.env`
+
 ## Testing
 
 `npm test` runs every test in turn and stops at the first stage that fails, exiting non-zero:

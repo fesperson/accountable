@@ -10,6 +10,14 @@ One command that runs every automatic check, so that people and agents get the s
 - **gitleaks runs twice.** One scan covers git's history on every branch, with no exceptions. The other covers the files on disk, including ones not committed yet, and allows only the root `.env`. A committed `.env` is still caught by the first.
 - **Coverage** counts every source file, including ones no test loads. The commands in `cli.py` are tested in a separate process, so they count as not covered.
 
+## Hooks
+
+- **Before each commit** (`lefthook.yml`): formats the staged files and adds the result to the commit, then runs ESLint, ruff, tsc, ty and gitleaks at the same time. ESLint and ruff look at the staged files only. tsc and ty check every file, because a change in one can break another. The tests are left out to keep it quick.
+- **When Claude Code finishes a turn** (`scripts/stop-hook.mjs`): runs `npm run check:quick` and sends back only the checks that failed. Claude Code sets `stop_hook_active` once a hook has blocked it, and the hook then lets it stop without checking again, so it can't loop. It adds about 20 seconds to every turn, including ones that change nothing.
+- **When Claude Code edits a file or runs a shell command** (`scripts/protect-env-hook.mjs`): blocks changes to any `.env`. For shell commands it recognizes the usual ways of writing a file, such as `>`, `tee`, `cp` and `sed -i`. It can't recognize every way: a script that writes `.env` gets past it.
+
+Claude Code's two hooks are set up in `.claude/settings.json`. Other coding agents don't read them.
+
 ## New libraries
 
 All are development tools: none reaches the running app. Nothing already here does these jobs.
@@ -25,6 +33,7 @@ All are development tools: none reaches the running app. Nothing already here do
 | `@vitest/coverage-v8` | Frontend coverage | Part of Vitest |
 | `ruff`, `ty` | Backend formatting, lint and types | From Astral, who make uv |
 | `pytest-cov` | Backend coverage | From the pytest project |
+| `lefthook` | The git pre-commit hook. Git's own hooks aren't shared through the repo, and formatting only what's staged, without touching unstaged changes, is easy to get wrong by hand | From Evil Martians, active |
 
 ## Two version workarounds
 
