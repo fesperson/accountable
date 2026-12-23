@@ -44,7 +44,9 @@ export function DashboardPage() {
               <Panel className="mb-[22px] flex items-center justify-between gap-6">
                 <div>
                   <p className="font-serif text-[30px] leading-tight">Start with your first organization.</p>
-                  <p className="mt-1 text-soft">Add a company you do business with, then its contacts and deals. The dashboard fills in as you go.</p>
+                  <p className="mt-1 text-soft">
+                    Add a company you do business with, then its contacts and deals. The dashboard fills in as you go.
+                  </p>
                 </div>
                 <Button asChild>
                   <Link to="/organizations?add=1">
@@ -55,7 +57,12 @@ export function DashboardPage() {
               </Panel>
             ) : null}
             <div className="grid grid-cols-2 gap-[22px]">
-              <PipelineVisual stages={d.stages} total={d.open_pipeline_cents} expected={d.expected_revenue_cents} count={d.open_count} />
+              <PipelineVisual
+                stages={d.stages}
+                total={d.open_pipeline_cents}
+                expected={d.expected_revenue_cents}
+                count={d.open_count}
+              />
               <Funnel funnel={d.funnel} />
               <FollowUps followUps={d.follow_ups} onDone={markDone} />
               <RecentActivity recent={d.recent} today={d.today} />
@@ -82,19 +89,38 @@ export function DashboardPage() {
 function Scene({ d }: { d: Dashboard }) {
   const year = (m: MonthFigure) => m.month.slice(0, 4);
   const figures = [
-    { label: "Open pipeline", value: money(d.open_pipeline_cents), sub: `${plural(d.open_count, "deal")}, ${d.late_count} late`, testId: "fig-open" },
-    { label: "Expected revenue", value: money(d.expected_revenue_cents), sub: "Value times probability", testId: "fig-expected" },
+    {
+      label: "Open pipeline",
+      value: money(d.open_pipeline_cents),
+      sub: `${plural(d.open_count, "deal")}, ${d.late_count} late`,
+      testId: "fig-open",
+    },
+    {
+      label: "Expected revenue",
+      value: money(d.expected_revenue_cents),
+      sub: "Value times probability",
+      testId: "fig-expected",
+    },
     {
       label: "Won this month",
       value: money(d.won_this_month_cents),
       sub: `${plural(d.won_this_month_count, "deal")}. ${d.last_month_label} was ${money(d.won_last_month_cents)}`,
       testId: "fig-won",
     },
-    { label: "Follow-ups overdue", value: String(d.follow_ups_overdue), sub: `${d.follow_ups_due_today} more due today`, testId: "fig-overdue", hot: d.follow_ups_overdue > 0 },
+    {
+      label: "Follow-ups overdue",
+      value: String(d.follow_ups_overdue),
+      sub: `${d.follow_ups_due_today} more due today`,
+      testId: "fig-overdue",
+      hot: d.follow_ups_overdue > 0,
+    },
   ];
   return (
     <>
-      <h1 className="pt-[18px] pb-[26px] font-serif text-[46px] leading-[1.1] font-normal tracking-[-0.01em]" data-testid="opening">
+      <h1
+        className="pt-[18px] pb-[26px] font-serif text-[46px] leading-[1.1] font-normal tracking-[-0.01em]"
+        data-testid="opening"
+      >
         {money(d.won_last_12_months_cents)} won in the last 12 months.
       </h1>
       <div className="grid grid-cols-[250px_minmax(0,1fr)] gap-11 pb-[34px]">
@@ -103,7 +129,10 @@ function Scene({ d }: { d: Dashboard }) {
             <div key={f.label}>
               <dt className="font-medium text-mist">{f.label}</dt>
               <dd
-                className={cn("num text-[29px] leading-[1.25] font-semibold tracking-[-0.045em]", f.hot && "my-[2px] mb-[3px] inline-block rounded-[10px] bg-raspberry-dark px-[13px]")}
+                className={cn(
+                  "num text-[29px] leading-[1.25] font-semibold tracking-[-0.045em]",
+                  f.hot && "my-[2px] mb-[3px] inline-block rounded-[10px] bg-raspberry-dark px-[13px]",
+                )}
                 data-testid={f.testId}
               >
                 {f.value}

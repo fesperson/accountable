@@ -11,18 +11,50 @@ test("a name with markup shows as text everywhere it appears", async ({ page }) 
     throw new Error(`A script ran: ${d.message()}`);
   });
   const origin = { Origin: "http://localhost:5273" };
-  const org = await (await page.request.post("/api/organizations", { data: { name: NASTY, notes: NASTY }, headers: origin })).json();
-  const contact = await (await page.request.post("/api/contacts", { data: { name: NASTY, organization_id: org.id, job_title: NASTY }, headers: origin })).json();
-  const { today } = await apiGet<{ today: string }>(page, "/stages");
-  const deal = await (
-    await page.request.post("/api/deals", {
-      data: { name: NASTY, organization_id: org.id, main_contact_id: contact.id, stage: "new", value_cents: 100000, expected_close_date: today },
+  const org = await (
+    await page.request.post("/api/organizations", { data: { name: NASTY, notes: NASTY }, headers: origin })
+  ).json();
+  const contact = await (
+    await page.request.post("/api/contacts", {
+      data: { name: NASTY, organization_id: org.id, job_title: NASTY },
       headers: origin,
     })
   ).json();
-  await page.request.post("/api/activities", { data: { deal_id: deal.id, type: "note", description: NASTY, occurred_at: new Date().toISOString(), follow_up_date: today }, headers: origin });
+  const { today } = await apiGet<{ today: string }>(page, "/stages");
+  const deal = await (
+    await page.request.post("/api/deals", {
+      data: {
+        name: NASTY,
+        organization_id: org.id,
+        main_contact_id: contact.id,
+        stage: "new",
+        value_cents: 100000,
+        expected_close_date: today,
+      },
+      headers: origin,
+    })
+  ).json();
+  await page.request.post("/api/activities", {
+    data: {
+      deal_id: deal.id,
+      type: "note",
+      description: NASTY,
+      occurred_at: new Date().toISOString(),
+      follow_up_date: today,
+    },
+    headers: origin,
+  });
 
-  for (const where of ["/", "/organizations", "/contacts", "/deals", "/pipeline", `/organizations/${org.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`]) {
+  for (const where of [
+    "/",
+    "/organizations",
+    "/contacts",
+    "/deals",
+    "/pipeline",
+    `/organizations/${org.id}`,
+    `/contacts/${contact.id}`,
+    `/deals/${deal.id}`,
+  ]) {
     await page.goto(where);
     await expect(page.getByText(NASTY).first()).toBeVisible();
     expect(await page.locator('img[src="x"]').count(), where).toBe(0);
@@ -40,7 +72,10 @@ test("a javascript: website is refused", async ({ page, expectConsoleError }) =>
   await form.getByRole("button", { name: "Add organization" }).click();
   await expect(form.getByLabel("Website")).toHaveAttribute("aria-invalid", "true");
   await expect(form).toBeVisible();
-  const reply = await page.request.post("/api/organizations", { data: { name: "Script Co", website: "javascript:alert(1)" }, headers: { Origin: "http://localhost:5273" } });
+  const reply = await page.request.post("/api/organizations", {
+    data: { name: "Script Co", website: "javascript:alert(1)" },
+    headers: { Origin: "http://localhost:5273" },
+  });
   expect(reply.status()).toBe(422);
 });
 

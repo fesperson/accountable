@@ -22,7 +22,13 @@ const rowLink = (r: Row) => `/things/${r.id}`;
 const nameOf = (r: Row) => r.name;
 
 function rows(n: number): Row[] {
-  return Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `Thing ${String(i + 1).padStart(3, "0")}`, city: i % 2 ? "Lisbon" : null, value: (i * 37) % 101, status: i % 3 ? "open" : "closed" }));
+  return Array.from({ length: n }, (_, i) => ({
+    id: i + 1,
+    name: `Thing ${String(i + 1).padStart(3, "0")}`,
+    city: i % 2 ? "Lisbon" : null,
+    value: (i * 37) % 101,
+    status: i % 3 ? "open" : "closed",
+  }));
 }
 
 function renderTable(data: Row[], onAdd = vi.fn(), onEdit = vi.fn(), onDelete = vi.fn(), route = "/things") {
@@ -78,12 +84,19 @@ test("clicking a heading sorts, again reverses, with empty values last", async (
   renderTable(rows(4));
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "City" }));
-  const cities = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[1].textContent);
+  const cities = () =>
+    screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => within(r).getAllByRole("cell")[1].textContent);
   expect(cities()).toEqual(["Lisbon", "Lisbon", "", ""]);
   expect(screen.getByRole("columnheader", { name: /City/ })).toHaveAttribute("aria-sort", "ascending");
   await user.click(screen.getByRole("button", { name: "Value" }));
   await user.click(screen.getByRole("button", { name: "Value" }));
-  const values = screen.getAllByRole("row").slice(1).map((r) => Number(within(r).getAllByRole("cell")[2].textContent));
+  const values = screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => Number(within(r).getAllByRole("cell")[2].textContent));
   expect(values).toEqual([...values].sort((a, b) => b - a));
 });
 

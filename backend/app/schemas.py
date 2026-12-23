@@ -1,10 +1,20 @@
 """What the API accepts and returns. Every request model refuses unknown fields."""
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from types import NoneType
+from typing import Annotated, Any, Literal, TypeVar, get_args
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
-from pydantic_core import PydanticCustomError
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    GetCoreSchemaHandler,
+    StringConstraints,
+)
+from pydantic_core import CoreSchema, PydanticCustomError
 
 from . import rules
 
@@ -23,7 +33,7 @@ def _website(value: str | None) -> str | None:
     try:
         return rules.normalize_website(value)
     except ValueError as exc:
-        raise PydanticCustomError("invalid", str(exc)) from None
+        raise PydanticCustomError("invalid", "{reason}", {"reason": str(exc)}) from None
 
 
 def _email(value: str | None) -> str | None:
@@ -32,22 +42,40 @@ def _email(value: str | None) -> str | None:
     return value
 
 
-def _text(max_length: int) -> type[str]:
-    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
+class _RefuseNull:
+    """Checks a field typed `X | None` as if it were only `X`, so sending null is an error.
+
+    Pydantic calls this method to build the field's check. `source` is the type it was given, `X | None`.
+    """
+
+    def __get_pydantic_core_schema__(self, source: Any, handler: GetCoreSchemaHandler) -> CoreSchema:
+        (without_none,) = (choice for choice in get_args(source) if choice is not NoneType)
+        return handler.generate_schema(without_none)
 
 
-def _optional_text(max_length: int):  # noqa: ANN202
-    return Annotated[
-        Annotated[str, StringConstraints(strip_whitespace=True, max_length=max_length)] | None,
-        BeforeValidator(_blank_to_none),
-    ]
+# For changing a record. A field left out of the request is None here and stays as it is (the routes use
+# `model_fields_set` to tell), but these fields can't be cleared, so a null in the request is refused.
+T = TypeVar("T")
+Unchanged = Annotated[T | None, _RefuseNull()]
 
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
 
-Name = _text(200)
-Description = _text(5000)
+# Text that can be left empty. Blank text is stored as None
+Phone = Annotated[
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)] | None, BeforeValidator(_blank_to_none)
+]
+ShortText = Annotated[
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None, BeforeValidator(_blank_to_none)
+]
+Notes = Annotated[
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] | None, BeforeValidator(_blank_to_none)
+]
 Website = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_website)]
 Email = Annotated[
-    Annotated[str, StringConstraints(strip_whitespace=True)] | None, BeforeValidator(_blank_to_none), AfterValidator(_email)
+    Annotated[str, StringConstraints(strip_whitespace=True)] | None,
+    BeforeValidator(_blank_to_none),
+    AfterValidator(_email),
 ]
 Probability = Annotated[int, Field(ge=0, le=100, strict=False)]
 ValueCents = Annotated[int, Field(ge=0, le=1_000_000_000 * 100)]
@@ -64,15 +92,15 @@ class Request(BaseModel):
 class OrganizationCreate(Request):
     name: Name
     website: Website = None
-    industry: _optional_text(100) = None
-    notes: _optional_text(5000) = None
+    industry: ShortText = None
+    notes: Notes = None
 
 
 class OrganizationUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
+    name: Unchanged[Name] = None
     website: Website = None
-    industry: _optional_text(100) = None
-    notes: _optional_text(5000) = None
+    industry: ShortText = None
+    notes: Notes = None
 
 
 # Contacts
@@ -81,19 +109,19 @@ class OrganizationUpdate(Request):
 class ContactCreate(Request):
     name: Name
     email: Email = None
-    phone: _optional_text(50) = None
-    job_title: _optional_text(100) = None
+    phone: Phone = None
+    job_title: ShortText = None
     organization_id: Id
     status: ContactStatus = "lead"
 
 
 class ContactUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
+    name: Unchanged[Name] = None
     email: Email = None
-    phone: _optional_text(50) = None
-    job_title: _optional_text(100) = None
-    organization_id: Id = None  # type: ignore[assignment]
-    status: ContactStatus = None  # type: ignore[assignment]
+    phone: Phone = None
+    job_title: ShortText = None
+    organization_id: Unchanged[Id] = None
+    status: Unchanged[ContactStatus] = None
 
 
 # Deals
@@ -111,13 +139,13 @@ class DealCreate(Request):
 
 
 class DealUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
-    organization_id: Id = None  # type: ignore[assignment]
+    name: Unchanged[Name] = None
+    organization_id: Unchanged[Id] = None
     main_contact_id: Id | None = None
-    stage: Stage = None  # type: ignore[assignment]
-    value_cents: ValueCents = None  # type: ignore[assignment]
-    probability: Probability = None  # type: ignore[assignment]
-    expected_close_date: date = None  # type: ignore[assignment]
+    stage: Unchanged[Stage] = None
+    value_cents: Unchanged[ValueCents] = None
+    probability: Unchanged[Probability] = None
+    expected_close_date: Unchanged[date] = None
     actual_close_date: date | None = None
 
 
@@ -141,11 +169,11 @@ class ActivityCreate(Request):
 
 
 class ActivityUpdate(Request):
-    type: ActivityType = None  # type: ignore[assignment]
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: AwareDatetime = None  # type: ignore[assignment]
+    type: Unchanged[ActivityType] = None
+    description: Unchanged[Description] = None
+    occurred_at: Unchanged[AwareDatetime] = None
     follow_up_date: date | None = None
-    follow_up_done: bool = None  # type: ignore[assignment]
+    follow_up_done: Unchanged[bool] = None
 
 
 # Replies

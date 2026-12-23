@@ -1,19 +1,20 @@
 """The dashboard against a small set of data worked out by hand. Today is Tuesday, Dec 22, 2026."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from conftest import ok
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def data(client: TestClient, make_org, make_contact, make_deal, make_activity) -> dict:  # noqa: ANN001
+def data(client: TestClient, make_org, make_contact, make_deal, make_activity) -> dict:
     org = make_org()
     contact = make_contact(organization_id=org["id"])
     o = {"organization_id": org["id"]}
     deals = {
         "N1": make_deal(**o, name="N1", stage="new", value_cents=1_000_000, expected_close_date="2027-01-10"),
-        "Q1": make_deal(**o, name="Q1", stage="qualified", value_cents=2_000_000, probability=30, expected_close_date="2026-12-20"),
+        "Q1": make_deal(
+            **o, name="Q1", stage="qualified", value_cents=2_000_000, probability=30, expected_close_date="2026-12-20"
+        ),
         "P1": make_deal(**o, name="P1", stage="proposal", value_cents=3_333_333, expected_close_date="2027-02-01"),
         "G1": make_deal(**o, name="G1", stage="negotiation", value_cents=4_000_000, expected_close_date="2026-12-21"),
         "W1": make_deal(**o, name="W1", stage="won", value_cents=5_000_000, actual_close_date="2026-12-05"),
@@ -30,9 +31,13 @@ def data(client: TestClient, make_org, make_contact, make_deal, make_activity) -
         "f1": make_activity(**c, description="f1", follow_up_date="2026-12-16", occurred_at="2026-12-01T10:00:00Z"),
         "f2": make_activity(**c, description="f2", follow_up_date="2026-12-21", occurred_at="2026-12-02T10:00:00Z"),
         "f3": make_activity(**c, description="f3", follow_up_date="2026-12-22", occurred_at="2026-12-03T10:00:00Z"),
-        "f4": make_activity(deal_id=deals["N1"]["id"], description="f4", follow_up_date="2026-12-24", occurred_at="2026-12-04T10:00:00Z"),
+        "f4": make_activity(
+            deal_id=deals["N1"]["id"], description="f4", follow_up_date="2026-12-24", occurred_at="2026-12-04T10:00:00Z"
+        ),
         "f5": make_activity(**c, description="f5", follow_up_date="2026-12-23", occurred_at="2026-12-05T10:00:00Z"),
-        "f6": make_activity(**c, description="f6", follow_up_date="2026-12-10", follow_up_done=True, occurred_at="2026-12-06T10:00:00Z"),
+        "f6": make_activity(
+            **c, description="f6", follow_up_date="2026-12-10", follow_up_done=True, occurred_at="2026-12-06T10:00:00Z"
+        ),
     }
     for day in range(7, 13):
         make_activity(**c, description=f"note {day}", occurred_at=f"2026-12-{day:02d}T10:00:00Z")
@@ -64,7 +69,10 @@ def test_twelve_months(client: TestClient, data: dict) -> None:
 
 
 def test_open_stages(client: TestClient, data: dict) -> None:
-    stages = {s["stage"]: (s["count"], s["value_cents"], s["expected_cents"]) for s in ok(client.get("/api/dashboard"))["stages"]}
+    stages = {
+        s["stage"]: (s["count"], s["value_cents"], s["expected_cents"])
+        for s in ok(client.get("/api/dashboard"))["stages"]
+    }
     assert stages == {
         "new": (1, 1_000_000, 100_000),
         "qualified": (1, 2_000_000, 600_000),
@@ -106,8 +114,12 @@ def test_recent_activity(client: TestClient, data: dict) -> None:
     assert recent[-1]["deal"]["name"] == "N1"
 
 
-def test_a_change_shows_in_the_next_reply(client: TestClient, data: dict, make_activity) -> None:  # noqa: ANN001
-    ok(client.post(f"/api/deals/{data['deals']['N1']['id']}/move", json={"stage": "won", "actual_close_date": "2026-12-22"}))
+def test_a_change_shows_in_the_next_reply(client: TestClient, data: dict, make_activity) -> None:
+    ok(
+        client.post(
+            f"/api/deals/{data['deals']['N1']['id']}/move", json={"stage": "won", "actual_close_date": "2026-12-22"}
+        )
+    )
     make_activity(contact_id=data["contact"]["id"], follow_up_date="2026-12-15")
     ok(client.patch(f"/api/activities/{data['follow_ups']['f3']['id']}", json={"follow_up_done": True}))
     d = ok(client.get("/api/dashboard"))
@@ -120,7 +132,13 @@ def test_a_change_shows_in_the_next_reply(client: TestClient, data: dict, make_a
 def test_all_zeros_when_empty(client: TestClient) -> None:
     d = ok(client.get("/api/dashboard"))
     assert d["record_count"] == 0
-    assert d["open_pipeline_cents"] == d["expected_revenue_cents"] == d["won_this_month_cents"] == d["follow_ups_overdue"] == 0
+    assert (
+        d["open_pipeline_cents"]
+        == d["expected_revenue_cents"]
+        == d["won_this_month_cents"]
+        == d["follow_ups_overdue"]
+        == 0
+    )
     assert len(d["months"]) == 12 and all(m["revenue_cents"] == 0 and m["count"] == 0 for m in d["months"])
     assert [s["count"] for s in d["stages"]] == [0, 0, 0, 0]
     assert [f["value_cents"] for f in d["funnel"]] == [0, 0, 0, 0, 0]

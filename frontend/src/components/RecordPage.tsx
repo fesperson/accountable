@@ -38,7 +38,13 @@ export function RecordPage<T>({
         </div>
       }
     >
-      {missing ? <NotFound what={what} back={back} backLabel={backLabel} /> : query.isError ? <LoadError error={query.error} onRetry={() => query.refetch()} /> : <LoadingRecord />}
+      {missing ? (
+        <NotFound what={what} back={back} backLabel={backLabel} />
+      ) : query.isError ? (
+        <LoadError error={query.error} onRetry={() => query.refetch()} />
+      ) : (
+        <LoadingRecord />
+      )}
     </Page>
   );
 }

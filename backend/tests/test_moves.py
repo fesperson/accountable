@@ -1,11 +1,10 @@
 import pytest
-from fastapi.testclient import TestClient
-
 from conftest import ok
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def board(client: TestClient, make_org, make_contact, make_deal) -> dict:  # noqa: ANN001
+def board(client: TestClient, make_org, make_contact, make_deal) -> dict:
     """Three deals in Proposal, top to bottom A, B, C, and one in Negotiation, D."""
     org = make_org()
     contact = make_contact(organization_id=org["id"])
@@ -21,7 +20,7 @@ def column(client: TestClient, stage: str) -> list[str]:
     return [d["name"] for d in sorted(rows, key=lambda d: d["position"])]
 
 
-def move(client: TestClient, deal: dict, **body):  # noqa: ANN003, ANN201
+def move(client: TestClient, deal: dict, **body):
     return client.post(f"/api/deals/{deal['id']}/move", json=body)
 
 
@@ -64,7 +63,11 @@ def test_to_closed_needs_a_date_not_in_the_future(client: TestClient, board: dic
     reply = move(client, d["A"], stage=stage, actual_close_date="2026-12-23")
     assert reply.status_code == 422
     moved = ok(move(client, d["A"], stage=stage, actual_close_date="2026-12-22"))
-    assert (moved["stage"], moved["actual_close_date"], moved["probability"]) == (stage, "2026-12-22", 100 if stage == "won" else 0)
+    assert (moved["stage"], moved["actual_close_date"], moved["probability"]) == (
+        stage,
+        "2026-12-22",
+        100 if stage == "won" else 0,
+    )
 
 
 def test_won_to_lost_asks_too(client: TestClient, board: dict) -> None:
@@ -82,7 +85,12 @@ def test_reopening_clears_the_actual_date(client: TestClient, board: dict) -> No
     expected = d["A"]["expected_close_date"]
     ok(move(client, d["A"], stage="won", actual_close_date="2026-12-20"))
     reopened = ok(move(client, d["A"], stage="qualified"))
-    assert (reopened["actual_close_date"], reopened["expected_close_date"], reopened["close_date"], reopened["probability"]) == (
+    assert (
+        reopened["actual_close_date"],
+        reopened["expected_close_date"],
+        reopened["close_date"],
+        reopened["probability"],
+    ) == (
         None,
         expected,
         expected,
@@ -93,7 +101,7 @@ def test_reopening_clears_the_actual_date(client: TestClient, board: dict) -> No
     assert ok(client.patch(f"/api/deals/{d['B']['id']}", json={"stage": "new"}))["actual_close_date"] is None
 
 
-def test_winning_makes_the_main_contact_a_customer(client: TestClient, board: dict, make_contact) -> None:  # noqa: ANN001
+def test_winning_makes_the_main_contact_a_customer(client: TestClient, board: dict, make_contact) -> None:
     d, contact = board["deals"], board["contact"]
     ok(move(client, d["A"], stage="won", actual_close_date="2026-12-20"))
     assert ok(client.get(f"/api/contacts/{contact['id']}"))["status"] == "customer"
@@ -108,10 +116,15 @@ def test_winning_makes_the_main_contact_a_customer(client: TestClient, board: di
     assert ok(client.get(f"/api/contacts/{other['id']}"))["status"] == "lead"
 
 
-def test_winning_from_the_edit_form_with_a_new_main_contact(client: TestClient, board: dict, make_contact) -> None:  # noqa: ANN001
+def test_winning_from_the_edit_form_with_a_new_main_contact(client: TestClient, board: dict, make_contact) -> None:
     other = make_contact(organization_id=board["org"]["id"], name="Other")
     deal = board["deals"]["A"]
-    ok(client.patch(f"/api/deals/{deal['id']}", json={"stage": "won", "main_contact_id": other["id"], "actual_close_date": "2026-12-22"}))
+    ok(
+        client.patch(
+            f"/api/deals/{deal['id']}",
+            json={"stage": "won", "main_contact_id": other["id"], "actual_close_date": "2026-12-22"},
+        )
+    )
     assert ok(client.get(f"/api/contacts/{other['id']}"))["status"] == "customer"
 
 
@@ -128,7 +141,9 @@ def test_failed_move_changes_nothing(client: TestClient, board: dict) -> None:
     d = board["deals"]
     before = ok(client.get("/api/deals"))
     assert move(client, d["A"], stage="won", actual_close_date="2030-01-01").status_code == 422
-    assert move(client, d["A"], stage="negotiation", before_id=d["B"]["id"]).status_code == 422  # B isn't in Negotiation
+    assert (
+        move(client, d["A"], stage="negotiation", before_id=d["B"]["id"]).status_code == 422
+    )  # B isn't in Negotiation
     assert move(client, d["A"], stage="proposal", before_id=d["A"]["id"]).status_code == 422
     assert move(client, d["A"], stage="nowhere").status_code == 422
     assert client.post("/api/deals/999/move", json={"stage": "new"}).status_code == 404

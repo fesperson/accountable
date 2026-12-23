@@ -45,7 +45,10 @@ class SecurityMiddleware:
                 {
                     "type": "http.response.start",
                     "status": 403,
-                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(payload)).encode())],
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", str(len(payload)).encode()),
+                    ],
                 }
             )
             await send_with_headers({"type": "http.response.body", "body": payload})

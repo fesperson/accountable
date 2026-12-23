@@ -24,14 +24,17 @@ export async function api<T>(path: string, method: Method = "GET", body?: unknow
   try {
     reply = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
+      headers:
+        body === undefined
+          ? { Accept: "application/json" }
+          : { Accept: "application/json", "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(NETWORK_MESSAGE, 0, {}, true);
   }
   if (reply.status === 204) return undefined as T;
-  let payload: unknown = null;
+  let payload: unknown;
   try {
     payload = await reply.json();
   } catch {
@@ -40,7 +43,8 @@ export async function api<T>(path: string, method: Method = "GET", body?: unknow
   if (!reply.ok) {
     const shaped = payload as { message?: unknown; fields?: unknown } | null;
     if (shaped && typeof shaped.message === "string") {
-      const fields = shaped.fields && typeof shaped.fields === "object" ? (shaped.fields as Record<string, string>) : {};
+      const fields =
+        shaped.fields && typeof shaped.fields === "object" ? (shaped.fields as Record<string, string>) : {};
       throw new ApiError(shaped.message, reply.status, fields);
     }
     // A proxy error with no body of ours means the backend isn't there

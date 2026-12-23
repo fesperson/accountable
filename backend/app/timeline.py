@@ -1,12 +1,12 @@
 """Activities and stage changes for a contact or deal, newest first (A3, A5)."""
 
-from sqlalchemy import Connection, ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, Connection, func, or_, select
 
 from . import config, rules
 from .tables import activities, contacts, deals, organizations, stage_changes
 
 
-def activity_rows(conn: Connection, *where: ColumnElement, order_by=None, limit: int | None = None) -> list[dict]:  # noqa: ANN001
+def activity_rows(conn: Connection, *where: ColumnElement, order_by=None, limit: int | None = None) -> list[dict]:
     contact_org = organizations.alias("contact_org")
     deal_org = organizations.alias("deal_org")
     query = (
@@ -77,7 +77,7 @@ def stage_change_rows(conn: Connection, *where: ColumnElement, limit: int | None
     ]
 
 
-def when(entry: dict):  # noqa: ANN201
+def when(entry: dict):
     return entry["occurred_at"] if entry["kind"] == "activity" else entry["changed_at"]
 
 
@@ -86,7 +86,10 @@ def newest_first(entries: list[dict]) -> list[dict]:
 
 
 def for_deal(conn: Connection, deal_id: int) -> list[dict]:
-    return newest_first(activity_rows(conn, activities.c.deal_id == deal_id) + stage_change_rows(conn, stage_changes.c.deal_id == deal_id))
+    return newest_first(
+        activity_rows(conn, activities.c.deal_id == deal_id)
+        + stage_change_rows(conn, stage_changes.c.deal_id == deal_id)
+    )
 
 
 def for_contact(conn: Connection, contact_id: int) -> list[dict]:

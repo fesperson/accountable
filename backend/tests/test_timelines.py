@@ -1,9 +1,8 @@
+from conftest import ok
 from fastapi.testclient import TestClient
 
-from conftest import ok
 
-
-def test_newest_first_with_stage_changes_mixed_in(client: TestClient, make_deal, make_activity) -> None:  # noqa: ANN001
+def test_newest_first_with_stage_changes_mixed_in(client: TestClient, make_deal, make_activity) -> None:
     deal = make_deal()
     make_activity(deal_id=deal["id"], description="Oldest", occurred_at="2026-12-01T10:00:00Z")
     make_activity(deal_id=deal["id"], description="Middle", occurred_at="2026-12-10T10:00:00Z")
@@ -15,7 +14,7 @@ def test_newest_first_with_stage_changes_mixed_in(client: TestClient, make_deal,
     assert set(labels[:2]) == {"Moved from New to Qualified", "Earlier today"}
 
 
-def test_stage_change_entries_are_marked_and_cant_be_changed(client: TestClient, make_deal) -> None:  # noqa: ANN001
+def test_stage_change_entries_are_marked_and_cant_be_changed(client: TestClient, make_deal) -> None:
     deal = make_deal()
     ok(client.post(f"/api/deals/{deal['id']}/move", json={"stage": "proposal"}))
     entry = ok(client.get(f"/api/deals/{deal['id']}/timeline"))[0]
@@ -26,7 +25,9 @@ def test_stage_change_entries_are_marked_and_cant_be_changed(client: TestClient,
     assert ok(client.get(f"/api/deals/{deal['id']}/timeline"))[0]["text"] == "Moved from New to Proposal"
 
 
-def test_contact_timeline_includes_their_deals(client: TestClient, make_org, make_contact, make_deal, make_activity) -> None:  # noqa: ANN001
+def test_contact_timeline_includes_their_deals(
+    client: TestClient, make_org, make_contact, make_deal, make_activity
+) -> None:
     org = make_org()
     contact = make_contact(organization_id=org["id"])
     other = make_contact(organization_id=org["id"], name="Other")
@@ -47,7 +48,9 @@ def test_contact_timeline_includes_their_deals(client: TestClient, make_org, mak
     assert entries[1]["deal"] == {"id": theirs["id"], "name": "Theirs"}
     assert entries[2]["deal"] is None
     # the other contact now sees the old deal's note
-    other_labels = [e.get("description") or e.get("text") for e in ok(client.get(f"/api/contacts/{other['id']}/timeline"))]
+    other_labels = [
+        e.get("description") or e.get("text") for e in ok(client.get(f"/api/contacts/{other['id']}/timeline"))
+    ]
     assert "Old deal note" in other_labels
 
 

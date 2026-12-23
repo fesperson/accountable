@@ -1,5 +1,18 @@
 import { expect, test } from "./fixtures";
-import { alertDialog, apiGet, byName, dialog, firstColumn, pick, row, rowCount, rows, toast, type ContactRow, type DealRow } from "./helpers/records";
+import {
+  alertDialog,
+  apiGet,
+  byName,
+  dialog,
+  firstColumn,
+  pick,
+  row,
+  rowCount,
+  rows,
+  toast,
+  type ContactRow,
+  type DealRow,
+} from "./helpers/records";
 
 test.describe("with the sample data", () => {
   test.beforeEach(async ({ page }) => {
@@ -40,16 +53,22 @@ test.describe("with the sample data", () => {
   test("the status filter shows its counts and works with search", async ({ page }) => {
     const contacts = await apiGet<ContactRow[]>(page, "/contacts");
     const count = (status: string, match = "") =>
-      contacts.filter((c) => c.status === status && (c.name + (c.organization_name ?? "")).toLowerCase().includes(match)).length;
+      contacts.filter(
+        (c) => c.status === status && (c.name + (c.organization_name ?? "")).toLowerCase().includes(match),
+      ).length;
     const filter = page.getByRole("group", { name: "Status" });
     await expect(filter.getByRole("button", { name: /^All/ })).toHaveText("All60");
     await expect(filter.getByRole("button", { name: /^Customers/ })).toHaveText(`Customers${count("customer")}`);
     await filter.getByRole("button", { name: /^Customers/ }).click();
     await expect(rowCount(page)).toHaveText(new RegExp(` of ${count("customer")}$`));
-    expect(await rows(page).locator("td:nth-child(6)").allTextContents()).toEqual(Array(Math.min(50, count("customer"))).fill("Customer"));
+    expect(await rows(page).locator("td:nth-child(6)").allTextContents()).toEqual(
+      Array(Math.min(50, count("customer"))).fill("Customer"),
+    );
 
     await page.getByPlaceholder("Search contacts").fill("harbor");
-    await expect(filter.getByRole("button", { name: /^Customers/ })).toHaveText(`Customers${count("customer", "harbor")}`);
+    await expect(filter.getByRole("button", { name: /^Customers/ })).toHaveText(
+      `Customers${count("customer", "harbor")}`,
+    );
     await expect(filter.getByRole("button", { name: /^Leads/ })).toHaveText(`Leads${count("lead", "harbor")}`);
     await expect(rows(page)).toHaveCount(count("customer", "harbor"));
     await filter.getByRole("button", { name: /^Leads/ }).click();
@@ -70,11 +89,17 @@ test.describe("with the sample data", () => {
     await expect(page.getByRole("columnheader", { name: "Organization" })).toHaveAttribute("aria-sort", "ascending");
 
     await page.getByPlaceholder("Search contacts").fill("har");
-    await page.getByRole("group", { name: "Status" }).getByRole("button", { name: /^Leads/ }).click();
+    await page
+      .getByRole("group", { name: "Status" })
+      .getByRole("button", { name: /^Leads/ })
+      .click();
     await page.getByRole("link", { name: "Leila Fischer" }).click();
     await page.goBack();
     await expect(page.getByPlaceholder("Search contacts")).toHaveValue("har");
-    await expect(page.getByRole("group", { name: "Status" }).getByRole("button", { name: /^Leads/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("group", { name: "Status" }).getByRole("button", { name: /^Leads/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(row(page, "Leila Fischer")).toBeVisible();
   });
 
@@ -100,7 +125,9 @@ test.describe("with the sample data", () => {
     await page.getByRole("button", { name: "Delete Leila Fischer" }).click();
     const confirm = alertDialog(page, "Delete Leila Fischer?");
     await expect(confirm).toContainText(`Their ${leila.activity_count} activities will be deleted too.`);
-    await expect(confirm).toContainText(`Their ${leila.deal_count} deal${leila.deal_count === 1 ? "" : "s"} will be kept, without a main contact.`);
+    await expect(confirm).toContainText(
+      `Their ${leila.deal_count} deal${leila.deal_count === 1 ? "" : "s"} will be kept, without a main contact.`,
+    );
     await confirm.getByRole("button", { name: "Delete contact" }).click();
     await expect(toast(page)).toHaveText(/Contact deleted/);
     await page.reload();

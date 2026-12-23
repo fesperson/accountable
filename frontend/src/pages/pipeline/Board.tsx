@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { useQueryClient } from "@tanstack/react-query";
 import { keys } from "@/api/queries";
@@ -22,7 +22,9 @@ export interface PendingClose {
  * open, such as when the window regains focus, can't send the card back (L8).
  */
 export function withPending(deals: Deal[], pending: PendingClose | null, today: string): Deal[] {
-  return pending ? applyMove(deals, pending.id, { stage: pending.stage, before_id: pending.beforeId, actual_close_date: today }) : deals;
+  return pending
+    ? applyMove(deals, pending.id, { stage: pending.stage, before_id: pending.beforeId, actual_close_date: today })
+    : deals;
 }
 
 /**
@@ -45,17 +47,10 @@ export function Board({
   const client = useQueryClient();
   const move = useMoveDeal();
 
-  // A column whose cards didn't change keeps the same list, so only the columns a move touched redraw (S2)
-  const previousColumns = useRef<Record<Stage, Deal[]> | null>(null);
   const columns = useMemo(() => {
     const byStage = Object.fromEntries(STAGES.map((s) => [s, [] as Deal[]])) as Record<Stage, Deal[]>;
     for (const deal of deals) byStage[deal.stage].push(deal);
-    for (const s of STAGES) {
-      byStage[s].sort((a, b) => a.position - b.position || a.id - b.id);
-      const before = previousColumns.current?.[s];
-      if (before && before.length === byStage[s].length && before.every((d, i) => d === byStage[s][i])) byStage[s] = before;
-    }
-    previousColumns.current = byStage;
+    for (const s of STAGES) byStage[s].sort((a, b) => a.position - b.position || a.id - b.id);
     return byStage;
   }, [deals]);
 

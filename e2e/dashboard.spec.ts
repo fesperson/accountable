@@ -22,7 +22,9 @@ test("the figures, pipeline visual and funnel are the backend's", async ({ page 
   await page.goto("/");
   const d = await apiGet<Dashboard>(page, "/dashboard");
   await expect(page).toHaveTitle(/Dashboard/);
-  await expect(page.getByTestId("opening")).toHaveText(`${money(d.won_last_12_months_cents)} won in the last 12 months.`);
+  await expect(page.getByTestId("opening")).toHaveText(
+    `${money(d.won_last_12_months_cents)} won in the last 12 months.`,
+  );
   await expect(page.getByTestId("fig-open")).toHaveText(money(d.open_pipeline_cents));
   await expect(page.getByTestId("fig-expected")).toHaveText(money(d.expected_revenue_cents));
   await expect(page.getByTestId("fig-won")).toHaveText(money(d.won_this_month_cents));
@@ -43,7 +45,9 @@ test("the figures, pipeline visual and funnel are the backend's", async ({ page 
   await expect(page.getByRole("img", { name: /^Deals won in each of the last 12 months/ })).toBeVisible();
 });
 
-test("winning a deal changes this month's revenue and the line chart when the dashboard is opened again", async ({ page }) => {
+test("winning a deal changes this month's revenue and the line chart when the dashboard is opened again", async ({
+  page,
+}) => {
   await page.goto("/");
   const before = await apiGet<Dashboard>(page, "/dashboard");
   await expect(page.getByTestId("fig-won")).toHaveText(money(before.won_this_month_cents));
@@ -58,7 +62,9 @@ test("winning a deal changes this month's revenue and the line chart when the da
 
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByTestId("fig-won")).toHaveText(money(before.won_this_month_cents + value));
-  const label = await page.getByRole("img", { name: /^Revenue won in each of the last 12 months/ }).getAttribute("aria-label");
+  const label = await page
+    .getByRole("img", { name: /^Revenue won in each of the last 12 months/ })
+    .getAttribute("aria-label");
   const last = before.months[before.months.length - 1].revenue_cents;
   expect(label).toContain(money(last + value));
 });

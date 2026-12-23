@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { DialogFrame } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Field, described } from "./ui/field";
@@ -23,6 +23,7 @@ export function CloseDateDialog({
   onConfirm: (date: string) => void;
   onCancel: () => void;
 }) {
+  const dateInput = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(today);
   const [error, setError] = useState<string | null>(null);
   const word = stage === "won" ? "won" : "lost";
@@ -37,13 +38,15 @@ export function CloseDateDialog({
   return (
     <DialogFrame
       open={open}
+      initialFocus={dateInput}
       onOpenChange={(next) => {
         if (!next) onCancel();
       }}
       title={`When was it ${word}?`}
       description={
         <>
-          <span className="font-semibold text-ink">{dealName}</span> moves to {stage === "won" ? "Won" : "Lost"}. The dashboard counts it in the month of this date.
+          <span className="font-semibold text-ink">{dealName}</span> moves to {stage === "won" ? "Won" : "Lost"}. The
+          dashboard counts it in the month of this date.
         </>
       }
       className="w-[min(460px,calc(100vw-32px))]"
@@ -51,6 +54,7 @@ export function CloseDateDialog({
       <form onSubmit={submit} noValidate>
         <Field id="actual-close-date" label="Actual close date" required error={error ?? undefined}>
           <Input
+            ref={dateInput}
             type="date"
             {...described("actual-close-date", error ?? undefined)}
             value={value}
@@ -59,7 +63,6 @@ export function CloseDateDialog({
               setValue(e.target.value);
               setError(null);
             }}
-            autoFocus
           />
         </Field>
         <div className="mt-7 flex justify-end gap-2">

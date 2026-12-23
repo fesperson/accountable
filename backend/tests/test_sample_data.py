@@ -1,15 +1,15 @@
 import re
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
-from sqlalchemy import Engine, select
-
 from app import config, rules, sample_data
 from app.tables import activities, contacts, deals, organizations, stage_changes
+from sqlalchemy import Engine, select
 
 
-def rows(engine: Engine, table) -> list[dict]:  # noqa: ANN001
+def rows(engine: Engine, table) -> list[dict]:
     with engine.connect() as conn:
         return [dict(r._mapping) for r in conn.execute(select(table).order_by(table.c.id))]
 
@@ -35,7 +35,9 @@ def test_contacts_at_every_status(seeded: Engine) -> None:
 
 def test_deals_won_in_each_of_the_last_12_months(seeded: Engine) -> None:
     today = config.today()
-    months = Counter((d["actual_close_date"].year, d["actual_close_date"].month) for d in rows(seeded, deals) if d["stage"] == "won")
+    months = Counter(
+        (d["actual_close_date"].year, d["actual_close_date"].month) for d in rows(seeded, deals) if d["stage"] == "won"
+    )
     for back in range(12):
         index = today.year * 12 + today.month - 1 - back
         assert months[(index // 12, index % 12 + 1)] > 0, back
@@ -47,7 +49,12 @@ def test_every_stage_present_and_lost_deals_reached_different_stages(seeded: Eng
     changes = rows(seeded, stage_changes)
     reached = set()
     for deal in (d for d in all_deals if d["stage"] == "lost"):
-        history = [c["from_stage"] for c in sorted((c for c in changes if c["deal_id"] == deal["id"]), key=lambda c: c["changed_at"], reverse=True)]
+        history = [
+            c["from_stage"]
+            for c in sorted(
+                (c for c in changes if c["deal_id"] == deal["id"]), key=lambda c: c["changed_at"], reverse=True
+            )
+        ]
         reached.add(rules.furthest_stage("lost", history))
     assert reached == set(rules.OPEN_STAGES)
 
@@ -80,7 +87,7 @@ def test_stage_changes_agree_with_each_deal(seeded: Engine) -> None:
             assert deal["stage"] == "new"
             continue
         assert history[0]["from_stage"] == "new"
-        for before, after in zip(history, history[1:]):
+        for before, after in pairwise(history):
             assert before["to_stage"] == after["from_stage"]
         assert history[-1]["to_stage"] == deal["stage"]
         assert all(c["changed_at"] <= now for c in history)
@@ -103,7 +110,9 @@ def test_nothing_can_belong_to_anyone_real(seeded: Engine) -> None:
     for org in rows(seeded, organizations):
         assert re.fullmatch(r"https://www\.[a-z]+\.example", org["website"])
     for contact in rows(seeded, contacts):
-        assert re.fullmatch(r"[a-z]+\.[a-z]+@www\.[a-z]+\.example|[a-z]+\.[a-z]+@[a-z]+\.example", contact["email"]), contact["email"]
+        assert re.fullmatch(r"[a-z]+\.[a-z]+@www\.[a-z]+\.example|[a-z]+\.[a-z]+@[a-z]+\.example", contact["email"]), (
+            contact["email"]
+        )
         assert re.search(r"555-01\d\d$", contact["phone"])
 
 
@@ -116,8 +125,14 @@ def _shape(engine: Engine) -> tuple:
     return (
         [(o["name"], o["industry"], o["website"]) for o in rows(engine, organizations)],
         [(c["name"], c["email"], c["status"], c["organization_id"]) for c in rows(engine, contacts)],
-        [(d["name"], d["stage"], d["value_cents"], d["probability"], d["position"], d["main_contact_id"]) for d in rows(engine, deals)],
-        [(a["type"], a["description"], a["contact_id"], a["deal_id"], a["follow_up_done"]) for a in rows(engine, activities)],
+        [
+            (d["name"], d["stage"], d["value_cents"], d["probability"], d["position"], d["main_contact_id"])
+            for d in rows(engine, deals)
+        ],
+        [
+            (a["type"], a["description"], a["contact_id"], a["deal_id"], a["follow_up_done"])
+            for a in rows(engine, activities)
+        ],
         [(c["deal_id"], c["from_stage"], c["to_stage"]) for c in rows(engine, stage_changes)],
     )
 
@@ -132,7 +147,9 @@ def _late_and_overdue(engine: Engine) -> tuple[int, int, int]:
 
 
 @pytest.mark.parametrize("other_day", ["2027-03-01", "2027-07-31", "2026-02-01"])
-def test_the_same_each_time_apart_from_dates(fresh_engine: Engine, monkeypatch: pytest.MonkeyPatch, other_day: str) -> None:
+def test_the_same_each_time_apart_from_dates(
+    fresh_engine: Engine, monkeypatch: pytest.MonkeyPatch, other_day: str
+) -> None:
     sample_data.seed(fresh_engine)
     first, first_counts = _shape(fresh_engine), _late_and_overdue(fresh_engine)
     first_dates = [d["expected_close_date"] for d in rows(fresh_engine, deals)]

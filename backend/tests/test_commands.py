@@ -2,25 +2,35 @@ import subprocess
 import sys
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-from sqlalchemy import Engine, func, select
-
 from app import db, sample_data
 from app.main import create_app
 from app.tables import activities, app_state, contacts, deals, organizations
 from conftest import ORIGIN
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, func, select
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def counts(engine: Engine) -> tuple[int, ...]:
     with engine.connect() as conn:
-        return tuple(conn.execute(select(func.count()).select_from(t)).scalar_one() for t in (organizations, contacts, deals, activities))
+        return tuple(
+            conn.execute(select(func.count()).select_from(t)).scalar_one()
+            for t in (organizations, contacts, deals, activities)
+        )
 
 
 def run_cli(database_url: str, *args: str) -> subprocess.CompletedProcess:
     env = {"ACCOUNTABLE_DATABASE_URL": database_url, "ACCOUNTABLE_TODAY": "2026-12-22", "PATH": ""}
-    return subprocess.run([sys.executable, "-m", "app.cli", *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+    return subprocess.run(
+        [sys.executable, "-m", "app.cli", *args],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
 
 
 def app_client(database_url: str) -> TestClient:

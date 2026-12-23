@@ -22,17 +22,45 @@ const COLUMNS: Column<Deal>[] = [
     id: "organization",
     header: "Organization",
     value: (d) => d.organization_name,
-    cell: (d) => (d.organization_id ? <Link to={`/organizations/${d.organization_id}`} className={link}>{d.organization_name}</Link> : <span className="text-soft">None</span>),
+    cell: (d) =>
+      d.organization_id ? (
+        <Link to={`/organizations/${d.organization_id}`} className={link}>
+          {d.organization_name}
+        </Link>
+      ) : (
+        <span className="text-soft">None</span>
+      ),
   },
   {
     id: "contact",
     header: "Main contact",
     value: (d) => d.main_contact_name,
-    cell: (d) => (d.main_contact_id ? <Link to={`/contacts/${d.main_contact_id}`} className={link}>{d.main_contact_name}</Link> : <span className="text-soft">None</span>),
+    cell: (d) =>
+      d.main_contact_id ? (
+        <Link to={`/contacts/${d.main_contact_id}`} className={link}>
+          {d.main_contact_name}
+        </Link>
+      ) : (
+        <span className="text-soft">None</span>
+      ),
   },
   { id: "stage", header: "Stage", value: (d) => d.stage, kind: "stage", cell: (d) => <StageBadge stage={d.stage} /> },
-  { id: "value", header: "Value", value: (d) => d.value_cents, kind: "number", align: "right", cell: (d) => money(d.value_cents) },
-  { id: "probability", header: "Probability", value: (d) => d.probability, kind: "number", align: "right", cell: (d) => `${d.probability}%` },
+  {
+    id: "value",
+    header: "Value",
+    value: (d) => d.value_cents,
+    kind: "number",
+    align: "right",
+    cell: (d) => money(d.value_cents),
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    value: (d) => d.probability,
+    kind: "number",
+    align: "right",
+    cell: (d) => `${d.probability}%`,
+  },
   {
     id: "close_date",
     header: "Close date",
@@ -99,7 +127,13 @@ export function DealsPage() {
           />
         </Panel>
       )}
-      {editing ? <DealDialog open onOpenChange={(open) => !open && setEditing(null)} deal={editing === "new" ? undefined : editing} /> : null}
+      {editing ? (
+        <DealDialog
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          deal={editing === "new" ? undefined : editing}
+        />
+      ) : null}
       {deleting ? (
         <ConfirmDelete
           open

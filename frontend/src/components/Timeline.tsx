@@ -34,7 +34,12 @@ export function TimelineList({
     <ol className="grid gap-[18px]" aria-label="Timeline">
       {entries.map((entry) =>
         entry.kind === "stage_change" ? (
-          <li key={`s${entry.id}`} className="grid grid-cols-[38px_1fr] items-start gap-3.5" data-testid="timeline-entry" data-kind="stage_change">
+          <li
+            key={`s${entry.id}`}
+            className="grid grid-cols-[38px_1fr] items-start gap-3.5"
+            data-testid="timeline-entry"
+            data-kind="stage_change"
+          >
             <ActivityIcon type="stage" />
             <div className="pt-0.5">
               <p className="font-medium">{entry.text}</p>
@@ -52,7 +57,12 @@ export function TimelineList({
             </div>
           </li>
         ) : (
-          <li key={`a${entry.id}`} className="grid grid-cols-[38px_1fr_auto] items-start gap-3.5" data-testid="timeline-entry" data-kind="activity">
+          <li
+            key={`a${entry.id}`}
+            className="grid grid-cols-[38px_1fr_auto] items-start gap-3.5"
+            data-testid="timeline-entry"
+            data-kind="activity"
+          >
             <ActivityIcon type={entry.type} />
             <div className="min-w-0 pt-0.5">
               <p className="font-medium break-words whitespace-pre-line">{entry.description}</p>
@@ -68,7 +78,16 @@ export function TimelineList({
                 ) : null}
               </p>
               {entry.follow_up_date ? (
-                <p className={cn("mt-1 text-[13.5px] font-semibold", entry.follow_up_done ? "text-green-text" : entry.follow_up_status === "overdue" ? "text-raspberry-dark" : "text-ink")}>
+                <p
+                  className={cn(
+                    "mt-1 text-[13.5px] font-semibold",
+                    entry.follow_up_done
+                      ? "text-green-text"
+                      : entry.follow_up_status === "overdue"
+                        ? "text-raspberry-dark"
+                        : "text-ink",
+                  )}
+                >
                   {entry.follow_up_done ? (
                     <>
                       <Check size={14} className="mr-1 inline align-[-2px]" aria-hidden />
@@ -85,7 +104,12 @@ export function TimelineList({
             <div className="flex items-center gap-1">
               {entry.follow_up_date ? (
                 entry.follow_up_done ? (
-                  <Button variant="ghost" size="sm" onClick={() => onToggleDone(entry)} aria-label={`Mark not done: ${entry.description}`}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onToggleDone(entry)}
+                    aria-label={`Mark not done: ${entry.description}`}
+                  >
                     <Undo2 size={15} aria-hidden />
                     Not done
                   </Button>
@@ -101,7 +125,13 @@ export function TimelineList({
                   </button>
                 )
               ) : null}
-              <Button variant="ghost" size="icon" onClick={() => onEdit(entry)} aria-label={`Edit activity: ${entry.description}`} title="Edit">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onEdit(entry)}
+                aria-label={`Edit activity: ${entry.description}`}
+                title="Edit"
+              >
                 <Pencil size={16} aria-hidden />
               </Button>
               <Button
@@ -151,7 +181,9 @@ export function Timeline({ kind, id, name }: { kind: "contact" | "deal"; id: num
             Timeline
           </h2>
           <p className="mt-0.5 text-soft">
-            {kind === "contact" ? `Activities with ${name}, and the deals they're the main contact for` : "Activities and stage changes, newest first"}
+            {kind === "contact"
+              ? `Activities with ${name}, and the deals they're the main contact for`
+              : "Activities and stage changes, newest first"}
           </p>
         </div>
         <Button onClick={() => setEditing("new")}>
@@ -176,7 +208,9 @@ export function Timeline({ kind, id, name }: { kind: "contact" | "deal"; id: num
       ) : timeline.data.length === 0 ? (
         <div className="py-8 text-center">
           <p className="font-serif text-[28px]">Nothing logged yet.</p>
-          <p className="mt-1 text-soft">Log a note, call or email. Add a follow-up date for work still to do, and it shows on the dashboard.</p>
+          <p className="mt-1 text-soft">
+            Log a note, call or email. Add a follow-up date for work still to do, and it shows on the dashboard.
+          </p>
         </div>
       ) : (
         <TimelineList
@@ -188,7 +222,12 @@ export function Timeline({ kind, id, name }: { kind: "contact" | "deal"; id: num
           onToggleDone={toggleDone}
         />
       )}
-      <ActivityDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} owner={owner} activity={editing === "new" || editing === null ? undefined : editing} />
+      <ActivityDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        owner={owner}
+        activity={editing === "new" || editing === null ? undefined : editing}
+      />
       {deleting ? (
         <ConfirmDelete
           open

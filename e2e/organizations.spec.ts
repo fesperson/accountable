@@ -1,5 +1,18 @@
 import { expect, test } from "./fixtures";
-import { alertDialog, apiGet, byName, dialog, firstColumn, row, rowCount, rows, toast, type ContactRow, type DealRow, type OrgRow } from "./helpers/records";
+import {
+  alertDialog,
+  apiGet,
+  byName,
+  dialog,
+  firstColumn,
+  row,
+  rowCount,
+  rows,
+  toast,
+  type ContactRow,
+  type DealRow,
+  type OrgRow,
+} from "./helpers/records";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/organizations");
@@ -23,7 +36,10 @@ test("an organization can be added, and it's still there after a refresh", async
   await expect(rowCount(page)).toHaveText("1–26 of 26");
   await page.reload();
   await expect(row(page, "Bayview Kitchens")).toContainText("Hospitality");
-  await expect(row(page, "Bayview Kitchens").getByRole("link", { name: "bayview.example" })).toHaveAttribute("href", "https://bayview.example");
+  await expect(row(page, "Bayview Kitchens").getByRole("link", { name: "bayview.example" })).toHaveAttribute(
+    "href",
+    "https://bayview.example",
+  );
 });
 
 test("search finds part of a name, website or industry, and sorting by a heading orders the rows", async ({ page }) => {
@@ -66,7 +82,9 @@ test("deleting says how many contacts and deals are kept, and they are", async (
   const org = byName(await apiGet<OrgRow[]>(page, "/organizations"), "Harbor Lane Freight");
   await page.getByRole("button", { name: "Delete Harbor Lane Freight" }).click();
   const confirm = alertDialog(page, "Delete Harbor Lane Freight?");
-  await expect(confirm).toContainText(`Its ${org.contact_count} contacts and ${org.deal_count} deals will be kept, without an organization.`);
+  await expect(confirm).toContainText(
+    `Its ${org.contact_count} contacts and ${org.deal_count} deals will be kept, without an organization.`,
+  );
   await confirm.getByRole("button", { name: "Cancel" }).click();
   await expect(row(page, "Harbor Lane Freight")).toBeVisible();
 

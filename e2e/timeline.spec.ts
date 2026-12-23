@@ -31,7 +31,9 @@ const inDays = (today: string, days: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-test("a note with a follow-up logged on a deal comes first, and shows on its main contact's timeline", async ({ page }) => {
+test("a note with a follow-up logged on a deal comes first, and shows on its main contact's timeline", async ({
+  page,
+}) => {
   const { today } = await apiGet<{ today: string }>(page, "/stages");
   const deal = await openDeal(page, "Fleet tracking rollout");
   await logActivity(page, "Note", "Asked for the fleet list", inDays(today, 3));
@@ -94,7 +96,9 @@ test("a drag on the pipeline adds a stage change entry, with no edit or delete b
   const card = page.getByTestId("deal-card").filter({ hasText: "Fleet tracking rollout" });
   await keyboardDrag(page, card, ["ArrowRight"]);
   await expect(page.getByTestId("column-qualified").getByText("Fleet tracking rollout")).toBeVisible();
-  await expect.poll(async () => byName(await apiGet<DealRow[]>(page, "/deals"), "Fleet tracking rollout").stage).toBe("qualified");
+  await expect
+    .poll(async () => byName(await apiGet<DealRow[]>(page, "/deals"), "Fleet tracking rollout").stage)
+    .toBe("qualified");
 
   await card.click();
   const change = entries(page).first();

@@ -7,7 +7,16 @@ import { CloseDateDialog } from "./CloseDateDialog";
 function setup() {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
-  render(<CloseDateDialog open stage="won" dealName="Fleet tracking rollout" today="2026-12-22" onConfirm={onConfirm} onCancel={onCancel} />);
+  render(
+    <CloseDateDialog
+      open
+      stage="won"
+      dealName="Fleet tracking rollout"
+      today="2026-12-22"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />,
+  );
   return { onConfirm, onCancel, user: userEvent.setup() };
 }
 
@@ -17,6 +26,11 @@ test("starts at today from the API and can't go past it", () => {
   expect(input).toHaveValue("2026-12-22");
   expect(input).toHaveAttribute("max", "2026-12-22");
   expect(screen.getByRole("heading", { name: "When was it won?" })).toBeInTheDocument();
+});
+
+test("opens with the date focused, not the Close button before it", () => {
+  setup();
+  expect(screen.getByLabelText(/Actual close date/)).toHaveFocus();
 });
 
 test("refuses a future date", async () => {

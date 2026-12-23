@@ -47,13 +47,31 @@ function Deal({ deal }: { deal: DealDetail }) {
           onEdit={() => setDialog("edit")}
           onDelete={() => setDialog("delete")}
           facts={[
-            { label: "Stage", value: <span className="inline-flex rounded-md bg-white px-2 py-0.5 text-[14px] text-ink"><StageBadge stage={deal.stage} /></span> },
-            { label: "Value", value: <span className="num text-[20px] font-semibold tracking-[-0.03em]">{money(deal.value_cents)}</span> },
-            { label: "Probability", value: <span className="num text-[20px] font-semibold tracking-[-0.03em]">{deal.probability}%</span> },
+            {
+              label: "Stage",
+              value: (
+                <span className="inline-flex rounded-md bg-white px-2 py-0.5 text-[14px] text-ink">
+                  <StageBadge stage={deal.stage} />
+                </span>
+              ),
+            },
+            {
+              label: "Value",
+              value: (
+                <span className="num text-[20px] font-semibold tracking-[-0.03em]">{money(deal.value_cents)}</span>
+              ),
+            },
+            {
+              label: "Probability",
+              value: <span className="num text-[20px] font-semibold tracking-[-0.03em]">{deal.probability}%</span>,
+            },
             {
               label: open ? "Expected close" : "Closed",
               value: (
-                <span className="num inline-flex items-center gap-2 text-[20px] font-semibold tracking-[-0.03em]" data-testid="deal-close-date">
+                <span
+                  className="num inline-flex items-center gap-2 text-[20px] font-semibold tracking-[-0.03em]"
+                  data-testid="deal-close-date"
+                >
                   {formatDate(deal.close_date)}
                   {deal.is_late ? <LateBadge className="text-[12px]" /> : null}
                 </span>
@@ -62,7 +80,10 @@ function Deal({ deal }: { deal: DealDetail }) {
             {
               label: "Organization",
               value: deal.organization ? (
-                <Link to={`/organizations/${deal.organization.id}`} className="text-green underline-offset-2 hover:underline">
+                <Link
+                  to={`/organizations/${deal.organization.id}`}
+                  className="text-green underline-offset-2 hover:underline"
+                >
                   {deal.organization.name}
                 </Link>
               ) : (
@@ -82,7 +103,12 @@ function Deal({ deal }: { deal: DealDetail }) {
                 { label: "Stage", value: <StageBadge stage={deal.stage} /> },
                 { label: "Value", value: <span className="num">{money(deal.value_cents)}</span> },
                 { label: "Probability", value: <span className="num">{deal.probability}%</span> },
-                { label: "Expected revenue", value: <span className="num">{money(Math.floor((deal.value_cents * deal.probability + 50) / 100))}</span> },
+                {
+                  label: "Expected revenue",
+                  value: (
+                    <span className="num">{money(Math.floor((deal.value_cents * deal.probability + 50) / 100))}</span>
+                  ),
+                },
                 {
                   label: "Expected close",
                   value: (
@@ -92,7 +118,14 @@ function Deal({ deal }: { deal: DealDetail }) {
                     </span>
                   ),
                 },
-                ...(deal.actual_close_date ? [{ label: "Actual close", value: <span className="num">{formatDate(deal.actual_close_date)}</span> }] : []),
+                ...(deal.actual_close_date
+                  ? [
+                      {
+                        label: "Actual close",
+                        value: <span className="num">{formatDate(deal.actual_close_date)}</span>,
+                      },
+                    ]
+                  : []),
               ]}
             />
           </SidePanel>
@@ -100,7 +133,14 @@ function Deal({ deal }: { deal: DealDetail }) {
             {deal.organization ? (
               <Facts
                 rows={[
-                  { label: "Name", value: <Link to={`/organizations/${deal.organization.id}`} className={link}>{deal.organization.name}</Link> },
+                  {
+                    label: "Name",
+                    value: (
+                      <Link to={`/organizations/${deal.organization.id}`} className={link}>
+                        {deal.organization.name}
+                      </Link>
+                    ),
+                  },
                   { label: "Industry", value: deal.organization.industry ?? "Not set" },
                 ]}
               />
@@ -112,9 +152,29 @@ function Deal({ deal }: { deal: DealDetail }) {
             {deal.main_contact ? (
               <Facts
                 rows={[
-                  { label: "Name", value: <Link to={`/contacts/${deal.main_contact.id}`} className={link}>{deal.main_contact.name}</Link> },
+                  {
+                    label: "Name",
+                    value: (
+                      <Link to={`/contacts/${deal.main_contact.id}`} className={link}>
+                        {deal.main_contact.name}
+                      </Link>
+                    ),
+                  },
                   { label: "Job title", value: deal.main_contact.job_title ?? "Not set" },
-                  { label: "Email", value: deal.main_contact.email ? <a href={`mailto:${deal.main_contact.email}`} className={`${link} block truncate`} title={deal.main_contact.email}>{deal.main_contact.email}</a> : "Not set" },
+                  {
+                    label: "Email",
+                    value: deal.main_contact.email ? (
+                      <a
+                        href={`mailto:${deal.main_contact.email}`}
+                        className={`${link} block truncate`}
+                        title={deal.main_contact.email}
+                      >
+                        {deal.main_contact.email}
+                      </a>
+                    ) : (
+                      "Not set"
+                    ),
+                  },
                   { label: "Status", value: <StatusBadge status={deal.main_contact.status} /> },
                 ]}
               />

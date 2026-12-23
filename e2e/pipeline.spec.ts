@@ -4,7 +4,8 @@ import { keyboardDrag, mouseDrag } from "./helpers/drag";
 
 const column = (page: Page, stage: string) => page.getByTestId(`column-${stage}`);
 const cards = (page: Page, stage: string) => column(page, stage).getByTestId("deal-card");
-const card = (page: Page, name: string) => page.getByTestId("deal-card").filter({ has: page.locator("h3", { hasText: new RegExp(`^${name}$`) }) });
+const card = (page: Page, name: string) =>
+  page.getByTestId("deal-card").filter({ has: page.locator("h3", { hasText: new RegExp(`^${name}$`) }) });
 const names = async (page: Page, stage: string) => cards(page, stage).locator("h3").allTextContents();
 const count = (page: Page, stage: string) => column(page, stage).getByTestId("column-count");
 const dropZone = (page: Page, stage: string) => column(page, stage).getByTestId("column-list");
@@ -15,7 +16,13 @@ async function openBoard(page: Page) {
 }
 
 async function dealByName(page: Page, name: string) {
-  const deals = (await (await page.request.get("/api/deals")).json()) as { id: number; name: string; stage: string; probability: number; main_contact_id: number | null }[];
+  const deals = (await (await page.request.get("/api/deals")).json()) as {
+    id: number;
+    name: string;
+    stage: string;
+    probability: number;
+    main_contact_id: number | null;
+  }[];
   return deals.find((d) => d.name === name)!;
 }
 
@@ -44,7 +51,9 @@ test("the headings and the band show the figures", async ({ page }) => {
   await expect(page.getByTestId("expected-revenue")).toHaveText("$450,055");
 });
 
-test("a mouse drag to another column changes the stage and the figures at once, and stays after a refresh", async ({ page }) => {
+test("a mouse drag to another column changes the stage and the figures at once, and stays after a refresh", async ({
+  page,
+}) => {
   // Hold the server's reply, to see the figures change before it arrives (P5)
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -96,10 +105,16 @@ test("keyboard drags between columns and within a column, kept after a refresh",
 test("when saving fails, the card and figures go back and a message says why", async ({ page, expectConsoleError }) => {
   expectConsoleError(/status of 422/);
   await page.route("**/api/deals/*/move", (route) =>
-    route.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ message: "That card isn't in the column any more.", fields: {} }) }),
+    route.fulfill({
+      status: 422,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "That card isn't in the column any more.", fields: {} }),
+    }),
   );
   await mouseDrag(page, card(page, "Warehouse scanners"), dropZone(page, "proposal"));
-  await expect(page.getByTestId("toast")).toContainText("The deal couldn't be moved. That card isn't in the column any more.");
+  await expect(page.getByTestId("toast")).toContainText(
+    "The deal couldn't be moved. That card isn't in the column any more.",
+  );
   await expect(count(page, "qualified")).toHaveText("6");
   await expect(count(page, "proposal")).toHaveText("6");
   expect(await names(page, "qualified")).toContain("Warehouse scanners");
@@ -136,7 +151,9 @@ test("a refresh while the date dialog is open leaves the card where it was dropp
   await expect(count(page, "won")).toHaveText("36");
 });
 
-test("dropping on Lost and giving the date moves it, and winning makes the main contact a customer", async ({ page }) => {
+test("dropping on Lost and giving the date moves it, and winning makes the main contact a customer", async ({
+  page,
+}) => {
   await mouseDrag(page, card(page, "Records migration"), dropZone(page, "lost"));
   let dialog = page.getByRole("dialog", { name: "When was it lost?" });
   await dialog.getByRole("button", { name: "Move to Lost" }).click();
@@ -144,8 +161,14 @@ test("dropping on Lost and giving the date moves it, and winning makes the main 
 
   // An open deal in Negotiation whose main contact isn't a customer yet
   const contacts = (await (await page.request.get("/api/contacts")).json()) as { id: number; status: string }[];
-  const deals = (await (await page.request.get("/api/deals")).json()) as { name: string; stage: string; main_contact_id: number | null }[];
-  const deal = deals.find((d) => d.stage === "negotiation" && contacts.find((c) => c.id === d.main_contact_id && c.status !== "customer"))!;
+  const deals = (await (await page.request.get("/api/deals")).json()) as {
+    name: string;
+    stage: string;
+    main_contact_id: number | null;
+  }[];
+  const deal = deals.find(
+    (d) => d.stage === "negotiation" && contacts.find((c) => c.id === d.main_contact_id && c.status !== "customer"),
+  )!;
   expect(deal).toBeTruthy();
   await keyboardDrag(page, card(page, deal.name), ["ArrowRight"]);
   dialog = page.getByRole("dialog", { name: "When was it won?" });

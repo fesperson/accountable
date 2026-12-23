@@ -8,9 +8,17 @@ import { ChartTooltip } from "./ChartTooltip";
 export function DealsWonChart({ months, year }: { months: MonthFigure[]; year: (m: MonthFigure) => string }) {
   const max = Math.max(5, ...months.map((m) => m.count));
   return (
-    <div className="h-[128px]" role="img" aria-label={`Deals won in each of the last 12 months. ${months.map((m) => `${m.label}: ${m.count}`).join(", ")}`}>
+    <div
+      className="h-[128px]"
+      role="img"
+      aria-label={`Deals won in each of the last 12 months. ${months.map((m) => `${m.label}: ${m.count}`).join(", ")}`}
+    >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={months} margin={{ top: 22, right: BAND_CHART_MARGIN.right, bottom: 0, left: BAND_CHART_MARGIN.left }} barCategoryGap="19%">
+        <BarChart
+          data={months}
+          margin={{ top: 22, right: BAND_CHART_MARGIN.right, bottom: 0, left: BAND_CHART_MARGIN.left }}
+          barCategoryGap="19%"
+        >
           <XAxis
             dataKey="label"
             axisLine={false}
@@ -22,9 +30,21 @@ export function DealsWonChart({ months, year }: { months: MonthFigure[]; year: (
           />
           <YAxis hide domain={[0, max]} />
           <ReferenceLine y={0} stroke="var(--color-soft)" />
-          <Tooltip content={<ChartTooltip format={(m) => `${plural(m.count, "deal")} won`} year={year} />} cursor={{ fill: "rgba(205,216,219,.08)" }} isAnimationActive={false} />
+          <Tooltip
+            content={<ChartTooltip format={(m) => `${plural(m.count, "deal")} won`} year={year} />}
+            cursor={{ fill: "rgba(205,216,219,.08)" }}
+            isAnimationActive={false}
+          />
           <Bar dataKey="count" fill="var(--color-mist)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>
-            <LabelList dataKey="count" position="top" offset={7} fill="#fff" fontSize={12} fontWeight={600} fontFamily="var(--font-mono)" />
+            <LabelList
+              dataKey="count"
+              position="top"
+              offset={7}
+              fill="#fff"
+              fontSize={12}
+              fontWeight={600}
+              fontFamily="var(--font-mono)"
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

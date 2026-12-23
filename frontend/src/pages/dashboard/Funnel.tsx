@@ -22,11 +22,20 @@ export function Funnel({ funnel }: { funnel: FunnelFigure[] }) {
           {funnel.map((s) => (
             <div key={s.stage} className="font-semibold">
               {s.name}
-              <small className="block text-[13px] leading-[normal] font-normal text-soft">{plural(s.count, "deal")}</small>
+              <small className="block text-[13px] leading-[normal] font-normal text-soft">
+                {plural(s.count, "deal")}
+              </small>
             </div>
           ))}
         </div>
-        <svg viewBox={`0 0 100 ${ROW * funnel.length}`} preserveAspectRatio="none" width="100%" height={ROW * funnel.length} role="img" aria-label={`Sales funnel: ${funnel.map((s) => `${s.name} ${money(s.value_cents)}`).join(", ")}`}>
+        <svg
+          viewBox={`0 0 100 ${ROW * funnel.length}`}
+          preserveAspectRatio="none"
+          width="100%"
+          height={ROW * funnel.length}
+          role="img"
+          aria-label={`Sales funnel: ${funnel.map((s) => `${s.name} ${money(s.value_cents)}`).join(", ")}`}
+        >
           {top > 0 ? (
             funnel.map((s, i) => {
               const a = widths[i];

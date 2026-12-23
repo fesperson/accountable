@@ -24,7 +24,12 @@ export function Band({ children, tight }: { children?: ReactNode; tight?: boolea
               key={s.to}
               to={s.to}
               end={s.end}
-              className={({ isActive }) => cn("py-1.5 font-medium text-mist hover:text-white", isActive && "font-semibold text-green hover:text-green")}
+              className={({ isActive }) =>
+                cn(
+                  "py-1.5 font-medium text-mist hover:text-white",
+                  isActive && "font-semibold text-green hover:text-green",
+                )
+              }
             >
               {s.label}
             </NavLink>
@@ -70,7 +75,11 @@ export function Page({ band, children, title }: { band: ReactNode; children: Rea
   );
 }
 
-export function Panel({ children, className, ...props }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
+export function Panel({
+  children,
+  className,
+  ...props
+}: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
   return (
     <section className={cn("rounded-[var(--radius-panel)] bg-white px-[30px] py-7 shadow-panel", className)} {...props}>
       {children}

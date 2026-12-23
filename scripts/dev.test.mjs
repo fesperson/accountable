@@ -111,7 +111,12 @@ test("with a port taken, it names the port and stops", async () => {
 
 test("without uv, it says how to install it", async () => {
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), "accountable-no-uv-"));
-  const { code, output } = await runDev({ PATH: bin, Path: bin, ACCOUNTABLE_API_PORT: "8394", ACCOUNTABLE_FRONTEND_PORT: "5394" });
+  const { code, output } = await runDev({
+    PATH: bin,
+    Path: bin,
+    ACCOUNTABLE_API_PORT: "8394",
+    ACCOUNTABLE_FRONTEND_PORT: "5394",
+  });
   assert.notEqual(code, 0);
   assert.match(output, /needs uv/);
   assert.match(output, /docs\.astral\.sh\/uv/);

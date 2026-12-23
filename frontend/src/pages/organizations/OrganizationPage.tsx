@@ -46,7 +46,14 @@ function Organization({ org }: { org: OrganizationDetail }) {
           onDelete={() => setDialog("delete")}
           facts={[
             { label: "Industry", value: org.industry ?? "Not set" },
-            { label: "Website", value: org.website ? <WebsiteLink url={org.website} className="text-green underline-offset-2 hover:underline" /> : "Not set" },
+            {
+              label: "Website",
+              value: org.website ? (
+                <WebsiteLink url={org.website} className="text-green underline-offset-2 hover:underline" />
+              ) : (
+                "Not set"
+              ),
+            },
             { label: "Contacts", value: <span className="num">{org.contact_count}</span> },
             { label: "Open deals", value: <span className="num">{org.open_deal_count}</span> },
           ]}
@@ -66,7 +73,9 @@ function Organization({ org }: { org: OrganizationDetail }) {
               <h2 id="org-contacts" className="text-[21px] tracking-[-0.015em]">
                 Contacts
               </h2>
-              <p className="mt-0.5 text-soft">{plural(org.contacts.length, "person", "people")} at {org.name}</p>
+              <p className="mt-0.5 text-soft">
+                {plural(org.contacts.length, "person", "people")} at {org.name}
+              </p>
             </div>
             <Button variant="secondary" onClick={() => setDialog("contact")}>
               <Plus size={16} aria-hidden />
@@ -80,10 +89,15 @@ function Organization({ org }: { org: OrganizationDetail }) {
               {org.contacts.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-4 py-3">
                   <div className="min-w-0">
-                    <Link to={`/contacts/${c.id}`} className="font-semibold underline-offset-2 hover:text-green-text hover:underline">
+                    <Link
+                      to={`/contacts/${c.id}`}
+                      className="font-semibold underline-offset-2 hover:text-green-text hover:underline"
+                    >
                       {c.name}
                     </Link>
-                    <p className="truncate text-[13.5px] text-soft">{[c.job_title, c.email].filter(Boolean).join(" · ") || "No details"}</p>
+                    <p className="truncate text-[13.5px] text-soft">
+                      {[c.job_title, c.email].filter(Boolean).join(" · ") || "No details"}
+                    </p>
                   </div>
                   <StatusBadge status={c.status} />
                 </li>
@@ -97,7 +111,9 @@ function Organization({ org }: { org: OrganizationDetail }) {
               <h2 id="org-deals" className="text-[21px] tracking-[-0.015em]">
                 Deals
               </h2>
-              <p className="mt-0.5 text-soft">{plural(org.deals.length, "deal")} with {org.name}</p>
+              <p className="mt-0.5 text-soft">
+                {plural(org.deals.length, "deal")} with {org.name}
+              </p>
             </div>
             <Button variant="secondary" onClick={() => setDialog("deal")}>
               <Plus size={16} aria-hidden />
@@ -110,7 +126,10 @@ function Organization({ org }: { org: OrganizationDetail }) {
             <ul className="divide-y divide-light">
               {org.deals.map((d) => (
                 <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-3">
-                  <Link to={`/deals/${d.id}`} className="truncate font-semibold underline-offset-2 hover:text-green-text hover:underline">
+                  <Link
+                    to={`/deals/${d.id}`}
+                    className="truncate font-semibold underline-offset-2 hover:text-green-text hover:underline"
+                  >
                     {d.name}
                   </Link>
                   <span className="num text-right font-semibold">{money(d.value_cents)}</span>
@@ -118,7 +137,9 @@ function Organization({ org }: { org: OrganizationDetail }) {
                     <StageBadge stage={d.stage} />
                     {d.is_late ? <LateBadge /> : null}
                   </span>
-                  <span className={`num text-right text-[13px] ${d.is_late ? "text-raspberry-dark" : "text-soft"}`}>{formatDate(d.close_date)}</span>
+                  <span className={`num text-right text-[13px] ${d.is_late ? "text-raspberry-dark" : "text-soft"}`}>
+                    {formatDate(d.close_date)}
+                  </span>
                 </li>
               ))}
             </ul>

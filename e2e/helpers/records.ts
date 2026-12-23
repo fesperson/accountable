@@ -7,8 +7,23 @@ export async function apiGet<T>(page: Page, path: string): Promise<T> {
   return (await reply.json()) as T;
 }
 
-export interface OrgRow { id: number; name: string; industry: string | null; contact_count: number; deal_count: number; open_deal_count: number }
-export interface ContactRow { id: number; name: string; status: string; organization_id: number | null; organization_name: string | null; deal_count: number; activity_count: number }
+export interface OrgRow {
+  id: number;
+  name: string;
+  industry: string | null;
+  contact_count: number;
+  deal_count: number;
+  open_deal_count: number;
+}
+export interface ContactRow {
+  id: number;
+  name: string;
+  status: string;
+  organization_id: number | null;
+  organization_name: string | null;
+  deal_count: number;
+  activity_count: number;
+}
 export interface DealRow {
   id: number;
   name: string;
@@ -38,7 +53,8 @@ export function shownDate(iso: string): string {
 }
 
 export const rows = (page: Page) => page.locator("main table tbody tr");
-export const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole("link", { name, exact: true }) });
+export const row = (page: Page, name: string) =>
+  rows(page).filter({ has: page.getByRole("link", { name, exact: true }) });
 export const firstColumn = (page: Page) => rows(page).locator("td:first-child").allTextContents();
 export const rowCount = (page: Page) => page.getByTestId("row-count");
 export const toast = (page: Page) => page.getByTestId("toast");

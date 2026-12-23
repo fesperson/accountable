@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-
 from app import rules
 
 TODAY = date(2026, 12, 22)
@@ -80,7 +79,15 @@ def test_website_rule_accepts(given: str | None, saved: str | None) -> None:
 
 @pytest.mark.parametrize(
     "given",
-    ["javascript:alert(1)", "JavaScript:alert(1)", "ftp://files.example", "data:text/html,hi", "harbor lane.example", "https://", "https://bad_host.example"],
+    [
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        "ftp://files.example",
+        "data:text/html,hi",
+        "harbor lane.example",
+        "https://",
+        "https://bad_host.example",
+    ],
 )
 def test_website_rule_refuses(given: str) -> None:
     with pytest.raises(ValueError):

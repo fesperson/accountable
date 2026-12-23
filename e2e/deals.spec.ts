@@ -1,5 +1,17 @@
 import { expect, test } from "./fixtures";
-import { alertDialog, apiGet, byName, dialog, pick, row, rowCount, rows, shownDate, toast, type DealRow } from "./helpers/records";
+import {
+  alertDialog,
+  apiGet,
+  byName,
+  dialog,
+  pick,
+  row,
+  rowCount,
+  rows,
+  shownDate,
+  toast,
+  type DealRow,
+} from "./helpers/records";
 
 test.describe("with the sample data", () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +21,15 @@ test.describe("with the sample data", () => {
 
   test("the table has seven columns and search finds organization and contact names", async ({ page }) => {
     const headings = await page.locator("main table thead th").allTextContents();
-    expect(headings.slice(0, 7)).toEqual(["Name", "Organization", "Main contact", "Stage", "Value", "Probability", "Close date"]);
+    expect(headings.slice(0, 7)).toEqual([
+      "Name",
+      "Organization",
+      "Main contact",
+      "Stage",
+      "Value",
+      "Probability",
+      "Close date",
+    ]);
     await expect(rowCount(page)).toHaveText("1–50 of 70");
     const search = page.getByPlaceholder("Search deals");
     await search.fill("harbor lane");
@@ -18,7 +38,9 @@ test.describe("with the sample data", () => {
     await expect(row(page, "Fleet tracking rollout")).toBeVisible();
   });
 
-  test("a won deal shows its actual close date, an open one its expected date, and a late one the badge", async ({ page }) => {
+  test("a won deal shows its actual close date, an open one its expected date, and a late one the badge", async ({
+    page,
+  }) => {
     const deals = await apiGet<DealRow[]>(page, "/deals");
     const won = byName(deals, "Delivery routing");
     const open = byName(deals, "Fleet tracking rollout");
@@ -49,7 +71,9 @@ test.describe("with the sample data", () => {
     await expect(page.getByRole("link", { name: "Harbor Lane Freight" }).first()).toBeVisible();
   });
 
-  test("editing the stage fills in the usual probability, and choosing Won asks for the date, cancel keeping the old stage", async ({ page }) => {
+  test("editing the stage fills in the usual probability, and choosing Won asks for the date, cancel keeping the old stage", async ({
+    page,
+  }) => {
     await page.getByRole("button", { name: "Edit Fleet tracking rollout" }).click();
     const form = dialog(page, "Edit Fleet tracking rollout");
     const stage = form.getByLabel(/^Stage/);
@@ -96,7 +120,9 @@ test.describe("with the sample data", () => {
     const deal = byName(await apiGet<DealRow[]>(page, "/deals"), "Fleet tracking rollout");
     await page.getByRole("button", { name: "Delete Fleet tracking rollout" }).click();
     const confirm = alertDialog(page, "Delete Fleet tracking rollout?");
-    await expect(confirm).toContainText(`Its ${deal.activity_count} activities and its stage history will be deleted too.`);
+    await expect(confirm).toContainText(
+      `Its ${deal.activity_count} activities and its stage history will be deleted too.`,
+    );
     await confirm.getByRole("button", { name: "Delete deal" }).click();
     await expect(toast(page)).toHaveText(/Deal deleted/);
     await page.reload();

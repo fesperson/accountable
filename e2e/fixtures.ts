@@ -18,7 +18,8 @@ export function resetData(kind: "seed" | "empty" = "seed", databasePath = E2E_DA
 
 type Fixtures = {
   data: "seed" | "empty";
-  consoleErrors: string[];
+  /** Runs for every test. `allow` accepts console errors that match the pattern. */
+  consoleErrors: { allow: (pattern: RegExp) => void };
   /** Console errors a test causes on purpose, such as Chrome's line for a refused request */
   expectConsoleError: (pattern: RegExp) => void;
 };
@@ -30,24 +31,20 @@ export const test = base.extend<Fixtures>({
     async ({ page, data }, use) => {
       resetData(data);
       const errors: string[] = [];
+      const allowed: RegExp[] = [];
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
       page.on("pageerror", (error) => errors.push(error.message));
-      await use(errors);
+      await use({ allow: (pattern) => allowed.push(pattern) });
       const unexpected = errors.filter((text) => !allowed.some((pattern) => pattern.test(text)));
       expect(unexpected, "The browser console had errors").toEqual([]);
     },
     { auto: true },
   ],
-  expectConsoleError: async ({}, use) => {
-    await use((pattern) => allowed.push(pattern));
+  expectConsoleError: async ({ consoleErrors }, use) => {
+    await use(consoleErrors.allow);
   },
-});
-
-const allowed: RegExp[] = [];
-base.beforeEach(() => {
-  allowed.length = 0;
 });
 
 export { expect };

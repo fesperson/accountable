@@ -8,7 +8,10 @@ export function PopoverPanel({ children, className, ...props }: Popover.PopoverC
       <Popover.Content
         sideOffset={6}
         align="start"
-        className={cn("z-[60] rounded-xl bg-white shadow-dialog animate-[fade-in_100ms_ease-out] focus:outline-none", className)}
+        className={cn(
+          "z-[60] rounded-xl bg-white shadow-dialog animate-[fade-in_100ms_ease-out] focus:outline-none",
+          className,
+        )}
         {...props}
       >
         {children}

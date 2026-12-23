@@ -71,7 +71,12 @@ export function WebsiteLink({ url, className }: { url: string | null; className?
   const safe = /^https?:\/\//i.test(url);
   const label = url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
   return safe ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={className ?? "underline-offset-2 hover:underline"}>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className ?? "underline-offset-2 hover:underline"}
+    >
       {label}
     </a>
   ) : (

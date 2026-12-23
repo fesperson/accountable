@@ -17,7 +17,11 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
   const hasRevenue = months.some((m) => m.revenue_cents > 0);
 
   return (
-    <div className="h-[262px]" role="img" aria-label={`Revenue won in each of the last 12 months. ${months.map((m) => `${m.label}: ${money(m.revenue_cents)}`).join(", ")}`}>
+    <div
+      className="h-[262px]"
+      role="img"
+      aria-label={`Revenue won in each of the last 12 months. ${months.map((m) => `${m.label}: ${money(m.revenue_cents)}`).join(", ")}`}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={months} margin={{ top: 30, right: BAND_CHART_MARGIN.right, bottom: 8, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--color-grid)" />
@@ -34,7 +38,11 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
             tickSize={0}
             tickMargin={10}
           />
-          <Tooltip content={<ChartTooltip format={(m) => money(m.revenue_cents)} year={year} />} cursor={{ stroke: "rgba(205,216,219,.35)" }} isAnimationActive={false} />
+          <Tooltip
+            content={<ChartTooltip format={(m) => money(m.revenue_cents)} year={year} />}
+            cursor={{ stroke: "rgba(205,216,219,.35)" }}
+            isAnimationActive={false}
+          />
           <Area
             type="linear"
             dataKey="revenue_cents"
@@ -52,12 +60,27 @@ export function RevenueChart({ months, year }: { months: MonthFigure[]; year: (m
                 <g key={`dot-${index}`}>
                   <circle cx={cx} cy={cy} r={5.5} fill={GREEN} stroke="var(--color-midnight)" strokeWidth={2} />
                   {index === best ? (
-                    <text x={cx} y={cy - 13} textAnchor="middle" fontSize={13} fontWeight={600} fill="#fff" fontFamily="var(--font-mono)">
+                    <text
+                      x={cx}
+                      y={cy - 13}
+                      textAnchor="middle"
+                      fontSize={13}
+                      fontWeight={600}
+                      fill="#fff"
+                      fontFamily="var(--font-mono)"
+                    >
                       {value}
                     </text>
                   ) : null}
                   {index === last && index !== best ? (
-                    <text x={cx + 14} y={cy + 5} fontSize={13} fontWeight={600} fill="#fff" fontFamily="var(--font-mono)">
+                    <text
+                      x={cx + 14}
+                      y={cy + 5}
+                      fontSize={13}
+                      fontWeight={600}
+                      fill="#fff"
+                      fontFamily="var(--font-mono)"
+                    >
                       {value}
                     </text>
                   ) : null}

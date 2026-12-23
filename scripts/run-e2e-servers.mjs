@@ -8,7 +8,11 @@ import { commandNames } from "./platform.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The speed run (npm run test:speed) has its own database with about 500 of each record
 const speed = Boolean(process.env.ACCOUNTABLE_SPEED);
-export const E2E = { apiPort: 8100, frontendPort: 5273, database: path.join(root, "data", speed ? "speed.db" : "e2e.db") };
+export const E2E = {
+  apiPort: 8100,
+  frontendPort: 5273,
+  database: path.join(root, "data", speed ? "speed.db" : "e2e.db"),
+};
 
 const names = commandNames();
 const env = {
@@ -21,9 +25,28 @@ const options = { cwd: root, env, stdio: "inherit", shell: process.platform === 
 
 const which = process.argv[2];
 if (which === "backend") {
-  const seeded = spawnSync(names.uv, ["run", "python", "-m", "app.cli", "seed", ...(speed ? ["--size", "500"] : [])], options);
+  const seeded = spawnSync(
+    names.uv,
+    ["run", "python", "-m", "app.cli", "seed", ...(speed ? ["--size", "500"] : [])],
+    options,
+  );
   if (seeded.status !== 0) process.exit(seeded.status ?? 1);
-  const child = spawn(names.uv, ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(E2E.apiPort), "--no-access-log", "--log-level", "warning"], options);
+  const child = spawn(
+    names.uv,
+    [
+      "run",
+      "uvicorn",
+      "app.main:app",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(E2E.apiPort),
+      "--no-access-log",
+      "--log-level",
+      "warning",
+    ],
+    options,
+  );
   child.on("exit", (code) => process.exit(code ?? 0));
   for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
 } else if (which === "frontend") {

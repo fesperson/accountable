@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useAddOrganization, useChangeOrganization, useOrganizations } from "@/api/queries";
 import type { Organization, OrganizationDetail, OrganizationInput } from "@/api/types";
@@ -30,8 +30,8 @@ export function OrganizationDialog({
   const change = useChangeOrganization();
   const organizations = useOrganizations();
   const toast = useToast();
-  const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, setError, formState } = useForm<Values>();
+  // The message at the top of the form is the form's own "root" error, so reset and each new submit clear it
   const errors = formState.errors;
 
   useEffect(() => {
@@ -42,7 +42,6 @@ export function OrganizationDialog({
         industry: organization?.industry ?? "",
         notes: organization?.notes ?? "",
       });
-      setFormError(null);
     }
   }, [open, organization, reset]);
 
@@ -53,7 +52,6 @@ export function OrganizationDialog({
   );
 
   const submit = handleSubmit(async (values) => {
-    setFormError(null);
     const body: OrganizationInput = {};
     for (const key of FIELDS) {
       const before = organization ? (organization[key] ?? "") : "";
@@ -72,7 +70,8 @@ export function OrganizationDialog({
       }
       onOpenChange(false);
     } catch (error) {
-      setFormError(showServerErrors(error, setError, FIELDS));
+      const message = showServerErrors(error, setError, FIELDS);
+      if (message) setError("root", { message });
     }
   });
 
@@ -83,7 +82,7 @@ export function OrganizationDialog({
       title={organization ? `Edit ${organization.name}` : "Add organization"}
       onSubmit={submit}
       saving={add.isPending || change.isPending}
-      error={formError}
+      error={errors.root?.message}
       submitLabel={organization ? "Save" : "Add organization"}
     >
       <Field id="org-name" label="Name" required error={errors.name?.message}>
@@ -91,10 +90,20 @@ export function OrganizationDialog({
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field id="org-website" label="Website" error={errors.website?.message}>
-          <Input {...described("org-website", errors.website?.message)} {...register("website")} placeholder="example.com" autoComplete="off" />
+          <Input
+            {...described("org-website", errors.website?.message)}
+            {...register("website")}
+            placeholder="example.com"
+            autoComplete="off"
+          />
         </Field>
         <Field id="org-industry" label="Industry" error={errors.industry?.message}>
-          <Input {...described("org-industry", errors.industry?.message)} {...register("industry")} list="industries" autoComplete="off" />
+          <Input
+            {...described("org-industry", errors.industry?.message)}
+            {...register("industry")}
+            list="industries"
+            autoComplete="off"
+          />
           <datalist id="industries">
             {industries.map((i) => (
               <option key={i} value={i} />

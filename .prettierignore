@@ -1,0 +1,11 @@
+# Prettier formats the app's own code. Git-ignored files are skipped already.
+# Documents, and the course's own files
+*.md
+docs/
+course/
+community_contributions/
+.claude/
+.mcp.json
+
+# Generated
+package-lock.json

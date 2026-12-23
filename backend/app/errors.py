@@ -55,7 +55,9 @@ def _plain(error: dict) -> str:
     kind = error["type"]
     field = str(error["loc"][-1]) if error["loc"] else ""
     ctx = error.get("ctx") or {}
-    if kind in ("missing", "string_too_short", "none_required") or (kind.endswith("_type") and error.get("input") is None):
+    if kind in ("missing", "string_too_short", "none_required") or (
+        kind.endswith("_type") and error.get("input") is None
+    ):
         return REQUIRED.get(field, "This field is required.")
     if kind == "string_too_long":
         return f"Use {ctx.get('max_length')} characters or fewer."

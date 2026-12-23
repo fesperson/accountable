@@ -46,7 +46,9 @@ const entries: TimelineEntry[] = [
 
 function setup(showDeal = false) {
   const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onToggleDone: vi.fn() };
-  render(<TimelineList entries={entries} today="2026-12-22" showDeal={showDeal} {...handlers} />, { wrapper: MemoryRouter });
+  render(<TimelineList entries={entries} today="2026-12-22" showDeal={showDeal} {...handlers} />, {
+    wrapper: MemoryRouter,
+  });
   const items = within(screen.getByRole("list", { name: "Timeline" })).getAllByRole("listitem");
   return { handlers, items };
 }
@@ -86,7 +88,9 @@ test("on a contact's page each entry links to its deal", () => {
 
 test("a description with markup shows as text", () => {
   const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onToggleDone: vi.fn() };
-  render(<TimelineList entries={[activity(9, "<img src=x onerror=alert(1)>")]} today="2026-12-22" {...handlers} />, { wrapper: MemoryRouter });
+  render(<TimelineList entries={[activity(9, "<img src=x onerror=alert(1)>")]} today="2026-12-22" {...handlers} />, {
+    wrapper: MemoryRouter,
+  });
   expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
   expect(document.querySelector("img")).toBeNull();
 });

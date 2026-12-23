@@ -15,8 +15,27 @@ const Cards = memo(function Cards({ deals }: { deals: Deal[] }) {
   ));
 });
 
+interface ColumnProps {
+  stage: Stage;
+  deals: Deal[];
+  onAdd: (stage: Stage) => void;
+}
+
+/**
+ * Tells `memo` when a column can stay as it is. The board makes new lists on every change, so the lists are
+ * compared card by card, and only the columns a move touched redraw (S2).
+ */
+function sameColumn(before: ColumnProps, after: ColumnProps): boolean {
+  return (
+    before.stage === after.stage &&
+    before.onAdd === after.onAdd &&
+    before.deals.length === after.deals.length &&
+    before.deals.every((deal, i) => deal === after.deals[i])
+  );
+}
+
 /** One stage: a heading in its color with count, Total and Expected, an Add deal button, then the cards (P1, P4, P6). */
-export const Column = memo(function Column({ stage, deals, onAdd }: { stage: Stage; deals: Deal[]; onAdd: (stage: Stage) => void }) {
+export const Column = memo(function Column({ stage, deals, onAdd }: ColumnProps) {
   const f = columnFigures(deals, stage);
   const style = STAGE_STYLE[stage];
   return (
@@ -25,19 +44,33 @@ export const Column = memo(function Column({ stage, deals, onAdd }: { stage: Sta
       aria-label={`${STAGE_NAMES[stage]}, ${plural(f.count, "deal")}`}
       data-testid={`column-${stage}`}
     >
-      <div className="px-3.5 pt-3 pb-[11px]" style={{ background: style.head, color: style.onHead }} data-testid="column-heading">
+      <div
+        className="px-3.5 pt-3 pb-[11px]"
+        style={{ background: style.head, color: style.onHead }}
+        data-testid="column-heading"
+      >
         <h2 className="flex items-baseline justify-between text-[16px]">
           {STAGE_NAMES[stage]}
-          <span className="num text-[13.5px] font-medium" data-testid="column-count" aria-label={plural(f.count, "deal")}>
+          <span
+            className="num text-[13.5px] font-medium"
+            data-testid="column-count"
+            aria-label={plural(f.count, "deal")}
+          >
             {f.count}
           </span>
         </h2>
         <div className="mt-[7px] text-[13px] leading-[1.55]">
           <div className="flex justify-between">
-            Total<span className="num font-semibold" data-testid="column-total">{money(f.totalCents)}</span>
+            Total
+            <span className="num font-semibold" data-testid="column-total">
+              {money(f.totalCents)}
+            </span>
           </div>
           <div className="flex justify-between">
-            Expected<span className="num font-semibold" data-testid="column-expected">{money(f.expectedCents)}</span>
+            Expected
+            <span className="num font-semibold" data-testid="column-expected">
+              {money(f.expectedCents)}
+            </span>
           </div>
         </div>
       </div>
@@ -69,4 +102,4 @@ export const Column = memo(function Column({ stage, deals, onAdd }: { stage: Sta
       </Droppable>
     </section>
   );
-});
+}, sameColumn);

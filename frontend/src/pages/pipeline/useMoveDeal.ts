@@ -30,7 +30,13 @@ export function applyMove(deals: Deal[], id: number, move: MoveInput): Deal[] {
   const column = deals
     .filter((d) => d.stage === move.stage && d.id !== id)
     .sort((a, b) => a.position - b.position || a.id - b.id);
-  const index = move.before_id === null ? column.length : Math.max(0, column.findIndex((d) => d.id === move.before_id));
+  const index =
+    move.before_id === null
+      ? column.length
+      : Math.max(
+          0,
+          column.findIndex((d) => d.id === move.before_id),
+        );
   column.splice(index === -1 ? column.length : index, 0, updated);
   const positions = new Map(column.map((d, i) => [d.id, i]));
   if (changed) {

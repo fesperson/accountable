@@ -42,9 +42,13 @@ def change_stage(
         new_probability = rules.usual_probability(new_stage)
         new_actual = actual_close_date
     conn.execute(
-        update(deals).where(deals.c.id == deal_id).values(stage=new_stage, probability=new_probability, actual_close_date=new_actual)
+        update(deals)
+        .where(deals.c.id == deal_id)
+        .values(stage=new_stage, probability=new_probability, actual_close_date=new_actual)
     )
     positions.place(conn, deal_id, new_stage, before_id)
-    conn.execute(insert(stage_changes).values(deal_id=deal_id, from_stage=old_stage, to_stage=new_stage, changed_at=config.now()))
+    conn.execute(
+        insert(stage_changes).values(deal_id=deal_id, from_stage=old_stage, to_stage=new_stage, changed_at=config.now())
+    )
     if new_stage == "won" and deal.main_contact_id is not None:
         conn.execute(update(contacts).where(contacts.c.id == deal.main_contact_id).values(status="customer"))

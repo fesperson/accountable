@@ -21,6 +21,8 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Every automated check in
 | `npm run seed` | Replaces everything with fresh sample data, with dates set from today. Run it before a demo |
 | `npm run empty` | Deletes every record. The sample data isn't added back on the next start |
 | `npm test` | pytest, Vitest, Node's tests for the scripts, then Playwright in Chrome. Uses its own database (`data/e2e.db`) and ports 8100 and 5273, so it works while the app is open |
+| `npm run check` | Formatting, lint, types and leaked secrets, then `npm test`. Needs gitleaks (`brew install gitleaks`). `npm run check:quick` leaves out the end-to-end tests |
+| `npm run format` | Fixes the formatting |
 | `npm run test:speed` | Seeds about 500 of each record into `data/speed.db` and times each screen, search, sort and a drop |
 | `npm run audit` | Checks the npm and Python libraries for known problems of high severity or above |
 
@@ -86,3 +88,15 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 - `docs/spec.md` now describes the whole product as it stands today, starting with the problem, and is the first thing to read. It was checked against the code, and small differences were corrected. Its section and requirement numbers are unchanged, because the code and tests refer to them. New ones: L13, R5 and R6.
 - The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`, unedited, as a record. Each later change gets its own folder, `docs/changes/<branch name>/`.
 - `docs/REVIEW.md` now asks the reviewer to flag code that the spec doesn't describe.
+
+## `npm run check`, December 23
+
+- `npm run check`, `npm run check:quick` and `npm run format` added. `docs/changes/harness/plan.md` says how they work and why each tool was chosen.
+- What the checks found is fixed, with no rule relaxed or switched off. Users should notice no difference, apart from the bug below.
+  - The deal form is split into `DealDialog.tsx`, `DealFields.tsx` and `dealForm.ts`, and `build_standard` in `sample_data.py` into steps, because both were over the complexity limit. The sample data is identical to before.
+  - `OrganizationFirst.tsx` is the "Add an organization first" message the contact and deal forms share.
+  - The board's columns decide for themselves whether to redraw (`sameColumn` in `Column.tsx`), instead of the board reading a ref while rendering.
+  - Routes take the database as `Database`, from `routes/deps.py`.
+- **The deal form no longer loses what was typed** when today's date or a changed deal arrives while it's open. It also sends only what was changed in the form, even if the deal has changed since. `DealDialog.save.test.tsx` checks both. The contact, organization and activity forms still start again if their record changes while they're open.
+- Unit tests added for every page, to reach 80% coverage of the frontend.
+- ESLint shows one warning, which doesn't fail the check: React's compiler rules can't analyze TanStack Table version 8 (`DataTable.tsx`).

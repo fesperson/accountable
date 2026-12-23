@@ -1,9 +1,8 @@
 import pytest
-from sqlalchemy import Engine, insert, inspect
-from sqlalchemy.exc import IntegrityError
-
 from app import db
 from app.tables import deals, metadata, organizations
+from sqlalchemy import Engine, insert, inspect
+from sqlalchemy.exc import IntegrityError
 
 
 def describe(engine: Engine) -> dict:
@@ -23,7 +22,7 @@ def describe(engine: Engine) -> dict:
     return shape
 
 
-def test_migrated_database_matches_tables(tmp_path) -> None:  # noqa: ANN001
+def test_migrated_database_matches_tables(tmp_path) -> None:
     migrated = db.make_engine(f"sqlite:///{tmp_path / 'migrated.db'}")
     db.upgrade(migrated)
     created = db.make_engine(f"sqlite:///{tmp_path / 'created.db'}")
@@ -43,7 +42,13 @@ def test_links_are_enforced(fresh_engine: Engine) -> None:
     with pytest.raises(IntegrityError), fresh_engine.begin() as conn:
         conn.execute(
             insert(deals).values(
-                name="Ghost", organization_id=999, stage="new", position=0, value_cents=100, probability=10, expected_close_date=date(2027, 1, 1)
+                name="Ghost",
+                organization_id=999,
+                stage="new",
+                position=0,
+                value_cents=100,
+                probability=10,
+                expected_close_date=date(2027, 1, 1),
             )
         )
 
@@ -61,7 +66,15 @@ def test_deal_checks(fresh_engine: Engine, values: dict) -> None:
     from datetime import date
 
     with fresh_engine.begin() as conn:
-        org = conn.execute(insert(organizations).values(name="Acme")).inserted_primary_key[0]
-    base = {"name": "Deal", "organization_id": org, "stage": "new", "position": 0, "value_cents": 100, "probability": 10, "expected_close_date": date(2027, 1, 1)}
+        org = conn.execute(insert(organizations).values(name="Acme").returning(organizations.c.id)).scalar_one()
+    base = {
+        "name": "Deal",
+        "organization_id": org,
+        "stage": "new",
+        "position": 0,
+        "value_cents": 100,
+        "probability": 10,
+        "expected_close_date": date(2027, 1, 1),
+    }
     with pytest.raises(IntegrityError), fresh_engine.begin() as conn:
         conn.execute(insert(deals).values(**{**base, **values}))

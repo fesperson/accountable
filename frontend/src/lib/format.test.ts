@@ -1,5 +1,17 @@
 import { describe, expect, test } from "vitest";
-import { addDays, daysBetween, followUpLabel, formatDate, money, moneyInput, moneyShort, parseMoney, percent, plural, when } from "./format";
+import {
+  addDays,
+  daysBetween,
+  followUpLabel,
+  formatDate,
+  money,
+  moneyInput,
+  moneyShort,
+  parseMoney,
+  percent,
+  plural,
+  when,
+} from "./format";
 
 describe("money", () => {
   test("whole dollars without cents", () => {

@@ -16,15 +16,27 @@ export function RecentActivity({ recent, today }: { recent: RecentEntry[]; today
       ) : (
         <ul className="mt-4 grid gap-[17px]" data-testid="recent-activity">
           {recent.map((r) => {
-            const record = r.deal ? { to: `/deals/${r.deal.id}`, name: r.deal.name } : r.contact ? { to: `/contacts/${r.contact.id}`, name: r.contact.name } : null;
+            const record = r.deal
+              ? { to: `/deals/${r.deal.id}`, name: r.deal.name }
+              : r.contact
+                ? { to: `/contacts/${r.contact.id}`, name: r.contact.name }
+                : null;
             const label = when(r.at, today, false);
-            const time = label.startsWith("Today") || label.startsWith("Yesterday") ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+            const time =
+              label.startsWith("Today") || label.startsWith("Yesterday")
+                ? label.charAt(0).toLowerCase() + label.slice(1)
+                : label;
             return (
               <li key={`${r.kind}-${r.id}`}>
-                <Link to={record?.to ?? "/"} className="group grid grid-cols-[38px_1fr] items-center gap-3.5 rounded-lg text-[13.5px] leading-[1.35] text-soft">
+                <Link
+                  to={record?.to ?? "/"}
+                  className="group grid grid-cols-[38px_1fr] items-center gap-3.5 rounded-lg text-[13.5px] leading-[1.35] text-soft"
+                >
                   <ActivityIcon type={r.type} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-medium text-ink group-hover:text-green-text group-hover:underline">{r.text}</span>
+                    <span className="block truncate text-[15px] font-medium text-ink group-hover:text-green-text group-hover:underline">
+                      {r.text}
+                    </span>
                     {record?.name}, {time}
                   </span>
                 </Link>

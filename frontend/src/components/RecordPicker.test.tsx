@@ -8,7 +8,16 @@ function Harness({ options, firstGroup }: { options: PickerOption[]; firstGroup?
   const [value, setValue] = useState<number | null>(null);
   return (
     <>
-      <RecordPicker id="pick" value={value} onChange={setValue} options={options} placeholder="Choose an organization" noun="organization" firstGroup={firstGroup} otherGroup="Others" />
+      <RecordPicker
+        id="pick"
+        value={value}
+        onChange={setValue}
+        options={options}
+        placeholder="Choose an organization"
+        noun="organization"
+        firstGroup={firstGroup}
+        otherGroup="Others"
+      />
       <output data-testid="value">{String(value)}</output>
     </>
   );

@@ -40,7 +40,9 @@ const deal = {
 function renderDialog(props: Partial<Parameters<typeof DealDialog>[0]> = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   client.setQueryData(keys.stages, stages);
-  client.setQueryData<Organization[]>(keys.organizations, [{ id: 1, name: "Harbor Lane Freight", industry: "Logistics" } as Organization]);
+  client.setQueryData<Organization[]>(keys.organizations, [
+    { id: 1, name: "Harbor Lane Freight", industry: "Logistics" } as Organization,
+  ]);
   client.setQueryData<Contact[]>(keys.contacts, []);
   render(
     <QueryClientProvider client={client}>

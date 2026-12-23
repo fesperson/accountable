@@ -21,7 +21,7 @@ Write comments for a person who is new to this codebase, and may be new to React
 
 ## Style and types
 
-- Formatting, linting and type checks are left to tools, run by `npm test`. Don't debate in review what a tool can check.
+- Formatting, linting and type checks are left to tools, run by `npm run check`. Don't debate in review what a tool can check.
 - Code **must** pass those checks.
 
 ## Testing

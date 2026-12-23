@@ -16,6 +16,9 @@ dev = [
     "httpx2>=2.18.1",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [build-system]
@@ -29,3 +32,31 @@ packages = ["backend/app"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+# pytest fails when coverage is below this (npm test passes --cov)
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+# The backend only: course/ and community_contributions/ aren't part of the app
+include = ["pyproject.toml", "backend/**/*.py"]
+
+[tool.ruff.lint]
+# Added to ruff's default rules
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.src]
+include = ["backend"]
+
+[tool.ty.terminal]
+error-on-warning = true

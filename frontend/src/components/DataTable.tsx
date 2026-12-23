@@ -61,11 +61,15 @@ export function DataTable<T extends { id: number }>({
 }) {
   const [params, setParams] = useSearchParams();
   const state = readTableState(params);
-  const update = (change: Partial<TableState>) => setParams(writeTableState({ ...state, ...change }), { replace: true });
+  const update = (change: Partial<TableState>) =>
+    setParams(writeTableState({ ...state, ...change }), { replace: true });
 
   const filterOption = filter?.options.find((o) => o.value === state.status);
   const searched = useMemo(() => search(rows, state.q, searchable), [rows, state.q, searchable]);
-  const filtered = useMemo(() => (filterOption ? searched.filter(filterOption.test) : searched), [searched, filterOption]);
+  const filtered = useMemo(
+    () => (filterOption ? searched.filter(filterOption.test) : searched),
+    [searched, filterOption],
+  );
   // With no sort chosen, the rows are in order of the first column, and its heading says so
   const sortId = state.sort ?? columns[0].id;
   const sortColumn = columns.find((c) => c.id === sortId);
@@ -84,7 +88,10 @@ export function DataTable<T extends { id: number }>({
         header: c.header,
         cell: ({ row }: { row: { original: T } }) =>
           index === 0 ? (
-            <Link to={rowLink(row.original)} className="font-semibold text-ink underline-offset-2 hover:text-green-text hover:underline">
+            <Link
+              to={rowLink(row.original)}
+              className="font-semibold text-ink underline-offset-2 hover:text-green-text hover:underline"
+            >
               {c.cell ? c.cell(row.original) : (c.value(row.original) ?? "")}
             </Link>
           ) : c.cell ? (
@@ -98,7 +105,13 @@ export function DataTable<T extends { id: number }>({
         header: "",
         cell: ({ row }) => (
           <div className="flex justify-end gap-1">
-            <Button variant="ghost" size="icon" aria-label={`Edit ${nameOf(row.original)}`} title="Edit" onClick={() => onEdit(row.original)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit ${nameOf(row.original)}`}
+              title="Edit"
+              onClick={() => onEdit(row.original)}
+            >
               <Pencil size={16} aria-hidden />
             </Button>
             <Button
@@ -141,7 +154,11 @@ export function DataTable<T extends { id: number }>({
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <label className="relative block w-[340px]">
           <span className="sr-only">Search {noun.many}</span>
-          <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-soft" aria-hidden />
+          <Search
+            size={16}
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-soft"
+            aria-hidden
+          />
           <input
             type="search"
             value={state.q}
@@ -174,7 +191,9 @@ export function DataTable<T extends { id: number }>({
           </div>
         ) : null}
         <p className="num ml-auto text-[13.5px] text-soft" data-testid="row-count">
-          {sorted.length ? `${first}–${last} of ${sorted.length.toLocaleString("en-US")}` : `0 of ${rows.length.toLocaleString("en-US")}`}
+          {sorted.length
+            ? `${first}–${last} of ${sorted.length.toLocaleString("en-US")}`
+            : `0 of ${rows.length.toLocaleString("en-US")}`}
         </p>
       </div>
 
@@ -206,13 +225,24 @@ export function DataTable<T extends { id: number }>({
                     <th
                       key={header.id}
                       aria-sort={active ? (state.direction === "asc" ? "ascending" : "descending") : "none"}
-                      className={cn("border-b border-mist pb-2.5 text-[13.5px] font-medium text-soft", right ? "text-right" : "text-left")}
+                      className={cn(
+                        "border-b border-mist pb-2.5 text-[13.5px] font-medium text-soft",
+                        right ? "text-right" : "text-left",
+                      )}
                     >
                       <button
                         type="button"
-                        className={cn("inline-flex cursor-pointer items-center gap-1 hover:text-ink", active && "font-semibold text-ink", right && "flex-row-reverse")}
+                        className={cn(
+                          "inline-flex cursor-pointer items-center gap-1 hover:text-ink",
+                          active && "font-semibold text-ink",
+                          right && "flex-row-reverse",
+                        )}
                         onClick={() =>
-                          update({ sort: column.id, direction: active && state.direction === "asc" ? "desc" : "asc", page: 1 })
+                          update({
+                            sort: column.id,
+                            direction: active && state.direction === "asc" ? "desc" : "asc",
+                            page: 1,
+                          })
                         }
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -241,7 +271,11 @@ export function DataTable<T extends { id: number }>({
                   return (
                     <td
                       key={cell.id}
-                      className={cn("py-2.5 pr-4 align-middle text-[14.5px] last:pr-0", right && "num text-right", column?.className)}
+                      className={cn(
+                        "py-2.5 pr-4 align-middle text-[14.5px] last:pr-0",
+                        right && "num text-right",
+                        column?.className,
+                      )}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>

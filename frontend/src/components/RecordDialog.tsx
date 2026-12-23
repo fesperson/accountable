@@ -33,7 +33,10 @@ export function RecordDialog({
           Fields marked <span className="font-semibold text-raspberry-dark">*</span> are required.
         </p>
         {error ? (
-          <p role="alert" className="mb-4 rounded-lg bg-[color-mix(in_srgb,var(--color-raspberry)_10%,white)] px-3 py-2.5 text-[14px] font-medium text-raspberry-dark">
+          <p
+            role="alert"
+            className="mb-4 rounded-lg bg-[color-mix(in_srgb,var(--color-raspberry)_10%,white)] px-3 py-2.5 text-[14px] font-medium text-raspberry-dark"
+          >
             {error}
           </p>
         ) : null}

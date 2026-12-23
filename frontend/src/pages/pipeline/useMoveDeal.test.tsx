@@ -24,7 +24,11 @@ function deal(id: number, stage: Stage, position: number, extra: Partial<Deal> =
 }
 
 const board = () => [deal(1, "proposal", 0), deal(2, "proposal", 1), deal(3, "proposal", 2), deal(4, "negotiation", 0)];
-const column = (deals: Deal[], stage: Stage) => deals.filter((d) => d.stage === stage).sort((a, b) => a.position - b.position).map((d) => d.id);
+const column = (deals: Deal[], stage: Stage) =>
+  deals
+    .filter((d) => d.stage === stage)
+    .sort((a, b) => a.position - b.position)
+    .map((d) => d.id);
 
 describe("applyMove", () => {
   test("within a column", () => {
@@ -41,12 +45,20 @@ describe("applyMove", () => {
   test("to Won with the actual date", () => {
     const after = applyMove(board(), 1, { stage: "won", before_id: null, actual_close_date: "2026-12-20" });
     const won = after.find((d) => d.id === 1)!;
-    expect([won.stage, won.probability, won.actual_close_date, won.close_date, won.is_late]).toEqual(["won", 100, "2026-12-20", "2026-12-20", false]);
+    expect([won.stage, won.probability, won.actual_close_date, won.close_date, won.is_late]).toEqual([
+      "won",
+      100,
+      "2026-12-20",
+      "2026-12-20",
+      false,
+    ]);
   });
 });
 
 function setup(fetchImpl: (url: string, init: RequestInit) => Promise<Response>) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
+  });
   client.setQueryData(keys.deals, board());
   const calls: string[] = [];
   vi.stubGlobal(
@@ -66,11 +78,16 @@ function setup(fetchImpl: (url: string, init: RequestInit) => Promise<Response>)
 
 afterEach(() => vi.unstubAllGlobals());
 
-const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+const json = (body: unknown, status = 200) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
 
 test("the cached list changes at once, before the server replies", async () => {
   let release!: () => void;
-  const { client, wrapper } = setup((url) => (url === "/api/deals" ? json(board()) : new Promise((resolve) => (release = () => resolve(new Response("{}", { status: 200 }))))));
+  const { client, wrapper } = setup((url) =>
+    url === "/api/deals"
+      ? json(board())
+      : new Promise((resolve) => (release = () => resolve(new Response("{}", { status: 200 })))),
+  );
   const { result } = renderHook(() => useMoveDeal(), { wrapper });
   act(() => result.current.mutate({ id: 2, move: { stage: "negotiation", before_id: null } }));
   await waitFor(() => expect(column(client.getQueryData<Deal[]>(keys.deals)!, "negotiation")).toEqual([4, 2]));
@@ -80,7 +97,9 @@ test("the cached list changes at once, before the server replies", async () => {
 test("moves are sent one at a time, in order", async () => {
   const pending: (() => void)[] = [];
   const { calls, wrapper } = setup((url) =>
-    url === "/api/deals" ? json(board()) : new Promise((resolve) => pending.push(() => resolve(new Response("{}", { status: 200 })))),
+    url === "/api/deals"
+      ? json(board())
+      : new Promise((resolve) => pending.push(() => resolve(new Response("{}", { status: 200 })))),
   );
   const { result } = renderHook(() => useMoveDeal(), { wrapper });
   act(() => {
@@ -101,7 +120,9 @@ test("moves are sent one at a time, in order", async () => {
 
 test("a failure restores the list and shows the server's message", async () => {
   const { client, wrapper } = setup((url) =>
-    url === "/api/deals" ? json(board()) : json({ message: "That card isn't in the column any more. Refresh the page and try again.", fields: {} }, 422),
+    url === "/api/deals"
+      ? json(board())
+      : json({ message: "That card isn't in the column any more. Refresh the page and try again.", fields: {} }, 422),
   );
   const { result } = renderHook(() => useMoveDeal(), { wrapper });
   act(() => result.current.mutate({ id: 2, move: { stage: "negotiation", before_id: null } }));

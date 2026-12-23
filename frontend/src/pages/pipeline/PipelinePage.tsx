@@ -17,7 +17,10 @@ export function PipelinePage() {
   const [pending, setPending] = useState<PendingClose | null>(null);
   const today = stages.data?.today ?? localDate(new Date());
   // A card waiting for its close date counts where it was dropped, in the columns and the band (P5)
-  const shown = useMemo(() => (deals.data ? withPending(deals.data, pending, today) : undefined), [deals.data, pending, today]);
+  const shown = useMemo(
+    () => (deals.data ? withPending(deals.data, pending, today) : undefined),
+    [deals.data, pending, today],
+  );
   const top = shown ? boardFigures(shown) : null;
 
   return (

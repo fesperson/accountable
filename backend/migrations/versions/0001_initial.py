@@ -7,7 +7,6 @@ Create Date: 2026-12-22
 
 import sqlalchemy as sa
 from alembic import op
-
 from app.tables import UTCDateTime
 
 revision = "0001"

@@ -10,7 +10,9 @@ const SCREENS = [
 
 test("the dashboard is the landing page, and every address opens with its band and data", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Dashboard" }),
+  ).toHaveAttribute("aria-current", "page");
   for (const screen of SCREENS) {
     await page.goto(screen.path);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(screen.band);
@@ -35,13 +37,20 @@ test("the three fonts load with every request outside this computer blocked", as
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
     const checks = ['16px "Instrument Sans Variable"', '46px "Instrument Serif"', '16px "JetBrains Mono Variable"'];
-    return Promise.all(checks.map(async (font) => (await document.fonts.load(font, "$1,059")).length > 0 && document.fonts.check(font, "$1,059")));
+    return Promise.all(
+      checks.map(
+        async (font) => (await document.fonts.load(font, "$1,059")).length > 0 && document.fonts.check(font, "$1,059"),
+      ),
+    );
   });
   expect(fonts).toEqual([true, true, true]);
   expect(outside).toEqual([]);
 });
 
-test("an address that doesn't exist, or a deleted record, shows a not found page with a way back", async ({ page, expectConsoleError }) => {
+test("an address that doesn't exist, or a deleted record, shows a not found page with a way back", async ({
+  page,
+  expectConsoleError,
+}) => {
   expectConsoleError(/status of 404/);
   await page.goto("/nowhere");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -52,7 +61,10 @@ test("an address that doesn't exist, or a deleted record, shows a not found page
   await expect(page).toHaveURL(/\/deals$/);
 });
 
-test("when the backend can't be reached, each screen says so and offers Try again", async ({ page, expectConsoleError }) => {
+test("when the backend can't be reached, each screen says so and offers Try again", async ({
+  page,
+  expectConsoleError,
+}) => {
   expectConsoleError(/Failed to load resource|ERR_FAILED|net::/);
   // Only the API's own requests: the app's source files are under /src/api/ too
   const api = (url: URL) => url.pathname.startsWith("/api/");

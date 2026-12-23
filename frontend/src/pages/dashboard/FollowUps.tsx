@@ -19,23 +19,43 @@ export function FollowUps({ followUps, onDone }: { followUps: Activity[]; onDone
         Follow-ups
       </h2>
       {followUps.length === 0 ? (
-        <p className="mt-4 text-soft">Nothing to follow up. Log an activity with a follow-up date, from a contact or a deal, and it shows here until it's done.</p>
+        <p className="mt-4 text-soft">
+          Nothing to follow up. Log an activity with a follow-up date, from a contact or a deal, and it shows here until
+          it's done.
+        </p>
       ) : (
         <ul className="mt-3.5" data-testid="follow-ups">
           {shown.map((f) => {
-            const record = f.deal ? { to: `/deals/${f.deal.id}` } : f.contact ? { to: `/contacts/${f.contact.id}` } : null;
+            const record = f.deal
+              ? { to: `/deals/${f.deal.id}` }
+              : f.contact
+                ? { to: `/contacts/${f.contact.id}` }
+                : null;
             return (
-              <li key={f.id} className="grid grid-cols-[126px_1fr_auto] items-center gap-3.5 py-2.5" data-testid="follow-up">
-                <span className={cn("text-[14px] font-semibold", f.follow_up_status === "overdue" && "text-raspberry-dark")}>{followUpLabel(f.days_away ?? 0)}</span>
+              <li
+                key={f.id}
+                className="grid grid-cols-[126px_1fr_auto] items-center gap-3.5 py-2.5"
+                data-testid="follow-up"
+              >
+                <span
+                  className={cn("text-[14px] font-semibold", f.follow_up_status === "overdue" && "text-raspberry-dark")}
+                >
+                  {followUpLabel(f.days_away ?? 0)}
+                </span>
                 <div className="min-w-0">
                   {record ? (
-                    <Link to={record.to} className="block leading-[1.3] font-medium underline-offset-2 hover:text-green-text hover:underline">
+                    <Link
+                      to={record.to}
+                      className="block leading-[1.3] font-medium underline-offset-2 hover:text-green-text hover:underline"
+                    >
                       {f.description}
                     </Link>
                   ) : (
                     <p className="leading-[1.3] font-medium">{f.description}</p>
                   )}
-                  <small className="text-[13.5px] text-soft">{f.organization_name ?? f.deal?.name ?? f.contact?.name}</small>
+                  <small className="text-[13.5px] text-soft">
+                    {f.organization_name ?? f.deal?.name ?? f.contact?.name}
+                  </small>
                 </div>
                 <button
                   type="button"
@@ -52,7 +72,11 @@ export function FollowUps({ followUps, onDone }: { followUps: Activity[]; onDone
         </ul>
       )}
       {more > 0 ? (
-        <button type="button" onClick={() => setAll(true)} className="mt-2.5 cursor-pointer font-semibold text-green-text hover:underline">
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="mt-2.5 cursor-pointer font-semibold text-green-text hover:underline"
+        >
           Show {more} more
         </button>
       ) : null}

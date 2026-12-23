@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
 import { Popover, PopoverPanel } from "./ui/popover";
@@ -40,6 +40,7 @@ export function RecordPicker({
   describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   const chosen = options.find((o) => o.id === value);
   const [first, others] = useMemo(() => [options.filter((o) => o.first), options.filter((o) => !o.first)], [options]);
 
@@ -68,17 +69,25 @@ export function RecordPicker({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={panelId}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={cn(fieldClass, "flex h-10 cursor-pointer items-center justify-between text-left", !chosen && "text-soft")}
+          className={cn(
+            fieldClass,
+            "flex h-10 cursor-pointer items-center justify-between text-left",
+            !chosen && "text-soft",
+          )}
         >
           <span className="truncate">{chosen ? chosen.name : placeholder}</span>
           <ChevronsUpDown size={16} className="shrink-0 text-soft" aria-hidden />
         </button>
       </Popover.Trigger>
-      <PopoverPanel className="w-[var(--radix-popover-trigger-width)]">
+      <PopoverPanel id={panelId} className="w-[var(--radix-popover-trigger-width)]">
         <Command loop>
-          <CommandInput placeholder={`Type to find ${noun === "organization" ? "an" : "a"} ${noun}`} aria-label={`Find ${noun === "organization" ? "an" : "a"} ${noun}`} />
+          <CommandInput
+            placeholder={`Type to find ${noun === "organization" ? "an" : "a"} ${noun}`}
+            aria-label={`Find ${noun === "organization" ? "an" : "a"} ${noun}`}
+          />
           <CommandList>
             <Command.Empty className="px-3 py-4 text-[14px] text-soft">No {noun}s match.</Command.Empty>
             {allowNone ? (
@@ -93,7 +102,9 @@ export function RecordPicker({
               </CommandItem>
             ) : null}
             {first.length ? <CommandGroup heading={firstGroup}>{first.map(item)}</CommandGroup> : null}
-            {others.length ? <CommandGroup heading={first.length ? otherGroup : undefined}>{others.map(item)}</CommandGroup> : null}
+            {others.length ? (
+              <CommandGroup heading={first.length ? otherGroup : undefined}>{others.map(item)}</CommandGroup>
+            ) : null}
           </CommandList>
         </Command>
       </PopoverPanel>

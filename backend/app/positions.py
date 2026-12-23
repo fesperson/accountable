@@ -12,7 +12,9 @@ def place(conn: Connection, deal_id: int, stage: str, before_id: int | None | Li
     others = [
         row.id
         for row in conn.execute(
-            select(deals.c.id).where(deals.c.stage == stage, deals.c.id != deal_id).order_by(deals.c.position, deals.c.id)
+            select(deals.c.id)
+            .where(deals.c.stage == stage, deals.c.id != deal_id)
+            .order_by(deals.c.position, deals.c.id)
         )
     ]
     if before_id == "top":
@@ -23,10 +25,15 @@ def place(conn: Connection, deal_id: int, stage: str, before_id: int | None | Li
         index = others.index(before_id)
     ordered = others[:index] + [deal_id] + others[index:]
     conn.execute(
-        update(deals).where(deals.c.id == bindparam("deal_id")).values(position=bindparam("new_position"), updated_at=deals.c.updated_at),
+        update(deals)
+        .where(deals.c.id == bindparam("deal_id"))
+        .values(position=bindparam("new_position"), updated_at=deals.c.updated_at),
         [{"deal_id": i, "new_position": n} for n, i in enumerate(ordered)],
     )
 
 
 def ids_in_column(conn: Connection, stage: str) -> list[int]:
-    return [row.id for row in conn.execute(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id))]
+    return [
+        row.id
+        for row in conn.execute(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id))
+    ]

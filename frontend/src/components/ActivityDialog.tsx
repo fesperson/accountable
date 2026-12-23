@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useChangeActivity, useLogActivity, useStages } from "@/api/queries";
 import type { Activity, ActivityInput, ActivityType } from "@/api/types";
@@ -39,8 +39,8 @@ export function ActivityDialog({
   const stages = useStages();
   const toast = useToast();
   const today = stages.data?.today ?? localDate(new Date());
-  const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, setError, control, formState } = useForm<Values>();
+  // The message at the top of the form is the form's own "root" error, so reset and each new submit clear it
   const errors = formState.errors;
 
   useEffect(() => {
@@ -51,12 +51,10 @@ export function ActivityDialog({
         occurred_at: localDateTime(activity ? new Date(activity.occurred_at) : new Date()),
         follow_up_date: activity?.follow_up_date ?? "",
       });
-      setFormError(null);
     }
   }, [open, activity, reset]);
 
   const submit = handleSubmit(async (values) => {
-    setFormError(null);
     if (!values.occurred_at) return setError("occurred_at", { message: "Enter when it happened." });
     const occurred_at = new Date(values.occurred_at).toISOString();
     const follow_up_date = values.follow_up_date || null;
@@ -74,12 +72,19 @@ export function ActivityDialog({
           toast("Activity saved");
         }
       } else {
-        await log.mutateAsync({ ...owner, type: values.type, description: values.description, occurred_at, follow_up_date });
+        await log.mutateAsync({
+          ...owner,
+          type: values.type,
+          description: values.description,
+          occurred_at,
+          follow_up_date,
+        });
         toast(`${TYPE_NAMES[values.type]} logged`);
       }
       onOpenChange(false);
     } catch (error) {
-      setFormError(showServerErrors(error, setError, FIELDS));
+      const message = showServerErrors(error, setError, FIELDS);
+      if (message) setError("root", { message });
     }
   });
 
@@ -90,12 +95,15 @@ export function ActivityDialog({
       title={activity ? "Edit activity" : "Log activity"}
       onSubmit={submit}
       saving={log.isPending || change.isPending}
-      error={formError}
+      error={errors.root?.message}
       submitLabel={activity ? "Save" : "Log activity"}
     >
       <fieldset>
         <legend className="mb-1.5 text-[14px] font-semibold">
-          Type<span className="ml-0.5 text-raspberry-dark" aria-hidden>*</span>
+          Type
+          <span className="ml-0.5 text-raspberry-dark" aria-hidden>
+            *
+          </span>
         </legend>
         <Controller
           control={control}
@@ -107,10 +115,19 @@ export function ActivityDialog({
                   key={t}
                   className={cn(
                     "cursor-pointer rounded-lg px-4 py-1.5 text-[14px] font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-cerulean",
-                    field.value === t ? "bg-white text-ink shadow-[0_1px_2px_rgba(7,59,76,.12)]" : "text-soft hover:text-ink",
+                    field.value === t
+                      ? "bg-white text-ink shadow-[0_1px_2px_rgba(7,59,76,.12)]"
+                      : "text-soft hover:text-ink",
                   )}
                 >
-                  <input type="radio" className="sr-only" name="activity-type" value={t} checked={field.value === t} onChange={() => field.onChange(t)} />
+                  <input
+                    type="radio"
+                    className="sr-only"
+                    name="activity-type"
+                    value={t}
+                    checked={field.value === t}
+                    onChange={() => field.onChange(t)}
+                  />
                   {TYPE_NAMES[t]}
                 </label>
               ))}
@@ -119,14 +136,39 @@ export function ActivityDialog({
         />
       </fieldset>
       <Field id="activity-description" label="Description" required error={errors.description?.message}>
-        <Textarea {...described("activity-description", errors.description?.message)} {...register("description")} rows={4} placeholder="What happened, or what was agreed" />
+        <Textarea
+          {...described("activity-description", errors.description?.message)}
+          {...register("description")}
+          rows={4}
+          placeholder="What happened, or what was agreed"
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field id="activity-when" label="When it happened" required error={errors.occurred_at?.message} hint="Can't be later than today">
-          <Input {...described("activity-when", errors.occurred_at?.message, true)} {...register("occurred_at")} type="datetime-local" max={`${today}T23:59`} />
+        <Field
+          id="activity-when"
+          label="When it happened"
+          required
+          error={errors.occurred_at?.message}
+          hint="Can't be later than today"
+        >
+          <Input
+            {...described("activity-when", errors.occurred_at?.message, true)}
+            {...register("occurred_at")}
+            type="datetime-local"
+            max={`${today}T23:59`}
+          />
         </Field>
-        <Field id="activity-follow-up" label="Follow-up date" error={errors.follow_up_date?.message} hint="Optional. For work still to do">
-          <Input {...described("activity-follow-up", errors.follow_up_date?.message, true)} {...register("follow_up_date")} type="date" />
+        <Field
+          id="activity-follow-up"
+          label="Follow-up date"
+          error={errors.follow_up_date?.message}
+          hint="Optional. For work still to do"
+        >
+          <Input
+            {...described("activity-follow-up", errors.follow_up_date?.message, true)}
+            {...register("follow_up_date")}
+            type="date"
+          />
         </Field>
       </div>
     </RecordDialog>

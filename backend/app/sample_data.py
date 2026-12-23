@@ -7,7 +7,8 @@ addresses end in .example and phone numbers use 555-01xx.
 
 import calendar
 import random
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Connection, Engine, delete, insert, select, update
 
@@ -16,17 +17,32 @@ from .tables import activities, app_state, contacts, deals, organizations, stage
 
 # Organization, industry, web name, notes
 ORGANIZATIONS = [
-    ("Harbor Lane Freight", "Logistics", "harborlane", "Family-run haulier with 40 trucks. Renewal talks every autumn."),
+    (
+        "Harbor Lane Freight",
+        "Logistics",
+        "harborlane",
+        "Family-run haulier with 40 trucks. Renewal talks every autumn.",
+    ),
     ("Fernbank Clinics", "Healthcare", "fernbankclinics", "Four clinics across the county. Buying is done centrally."),
     ("Redmill Packaging", "Manufacturing", "redmillpackaging", None),
     ("Larkspur Hotels", "Hospitality", "larkspurhotels", "Six hotels. The IT lead also looks after guest Wi-Fi."),
     ("Oakhollow Schools", "Education", "oakhollow", "Trust of three schools. Budgets are set in spring."),
     ("Granary Row Market", "Food and drink", "granaryrow", None),
-    ("Lowell Street Bakery", "Food and drink", "lowellstreetbakery", "Small, fast decisions. The owner signs everything."),
+    (
+        "Lowell Street Bakery",
+        "Food and drink",
+        "lowellstreetbakery",
+        "Small, fast decisions. The owner signs everything.",
+    ),
     ("Stonebridge Logistics", "Logistics", "stonebridgelogistics", None),
     ("Northgate Veterinary", "Healthcare", "northgatevets", None),
     ("Saltmarsh Brewing", "Food and drink", "saltmarshbrewing", "Opening a tap room next year."),
-    ("Cedar Row Credit Union", "Professional services", "cedarrow", "Eight branches. Security reviews take about a month."),
+    (
+        "Cedar Row Credit Union",
+        "Professional services",
+        "cedarrow",
+        "Eight branches. Security reviews take about a month.",
+    ),
     ("Bluestem Architects", "Professional services", "bluestem", None),
     ("Meadowlark Farms", "Food and drink", "meadowlarkfarms", None),
     ("Kestrel Robotics", "Manufacturing", "kestrelrobotics", "Fast-growing. Prefers trials before buying."),
@@ -44,19 +60,85 @@ ORGANIZATIONS = [
 ]
 
 FIRST_NAMES = [
-    "Dana", "Sam", "Priya", "Marcus", "Elena", "Tomás", "Grace", "Owen", "Aisha", "Henrik", "Lucy", "Kofi",
-    "Mei", "Rafael", "Nora", "Felipe", "Hannah", "Isaac", "Leila", "Connor", "Yuki", "Gabriel", "Ruth", "Anil",
-    "Sofia", "Declan", "Amara", "Viktor", "Chloe", "Mateo",
+    "Dana",
+    "Sam",
+    "Priya",
+    "Marcus",
+    "Elena",
+    "Tomás",
+    "Grace",
+    "Owen",
+    "Aisha",
+    "Henrik",
+    "Lucy",
+    "Kofi",
+    "Mei",
+    "Rafael",
+    "Nora",
+    "Felipe",
+    "Hannah",
+    "Isaac",
+    "Leila",
+    "Connor",
+    "Yuki",
+    "Gabriel",
+    "Ruth",
+    "Anil",
+    "Sofia",
+    "Declan",
+    "Amara",
+    "Viktor",
+    "Chloe",
+    "Mateo",
 ]
 LAST_NAMES = [
-    "Whitfield", "Okafor", "Raman", "Bell", "Novak", "Reyes", "Lindqvist", "Hart", "Mensah", "Brennan", "Castillo",
-    "Achterberg", "Sato", "Doyle", "Abara", "Kowalski", "Patel", "Moreau", "Fischer", "Quinn", "Haddad", "Larsen",
-    "Ortega", "Nakamura", "Ellison", "Byrne", "Osei", "Varga", "Duval", "Iqbal",
+    "Whitfield",
+    "Okafor",
+    "Raman",
+    "Bell",
+    "Novak",
+    "Reyes",
+    "Lindqvist",
+    "Hart",
+    "Mensah",
+    "Brennan",
+    "Castillo",
+    "Achterberg",
+    "Sato",
+    "Doyle",
+    "Abara",
+    "Kowalski",
+    "Patel",
+    "Moreau",
+    "Fischer",
+    "Quinn",
+    "Haddad",
+    "Larsen",
+    "Ortega",
+    "Nakamura",
+    "Ellison",
+    "Byrne",
+    "Osei",
+    "Varga",
+    "Duval",
+    "Iqbal",
 ]
 JOB_TITLES = [
-    "Operations director", "Office manager", "IT lead", "Finance director", "Owner", "Practice manager",
-    "Head of facilities", "Procurement manager", "General manager", "Plant manager", "Managing partner",
-    "Head of IT", "Site manager", "Chief executive", None,
+    "Operations director",
+    "Office manager",
+    "IT lead",
+    "Finance director",
+    "Owner",
+    "Practice manager",
+    "Head of facilities",
+    "Procurement manager",
+    "General manager",
+    "Plant manager",
+    "Managing partner",
+    "Head of IT",
+    "Site manager",
+    "Chief executive",
+    None,
 ]
 
 # Open deals: stage, name, organization, value in dollars, days until the expected close, probability if set by hand
@@ -236,7 +318,7 @@ class Builder:
         local = datetime.combine(day, at).astimezone()
         if local > self.now_local:
             local = self.now_local - timedelta(minutes=5)
-        return local.astimezone(timezone.utc)
+        return local.astimezone(UTC)
 
     def days(self, n: int) -> date:
         return self.today + timedelta(days=n)
@@ -267,7 +349,9 @@ class Builder:
         self.orgs.append(org)
         return org
 
-    def add_contact(self, name: str, org: dict, title: str | None, status: str, phone_number: int, created: date) -> dict:
+    def add_contact(
+        self, name: str, org: dict, title: str | None, status: str, phone_number: int, created: date
+    ) -> dict:
         first, last = name.split(" ", 1)
         web = org["website"].removeprefix("https://www.")
         contact = {
@@ -317,9 +401,15 @@ class Builder:
             when = when - timedelta(days=self.rng.randint(6, 24), hours=self.rng.randint(-3, 3))
             times.append(when)
         times.reverse()
-        for (from_stage, to_stage), changed_at in zip(zip(path, path[1:]), times):
+        for (from_stage, to_stage), changed_at in zip(pairwise(path), times):
             self.changes.append(
-                {"id": len(self.changes) + 1, "deal_id": deal["id"], "from_stage": from_stage, "to_stage": to_stage, "changed_at": changed_at}
+                {
+                    "id": len(self.changes) + 1,
+                    "deal_id": deal["id"],
+                    "from_stage": from_stage,
+                    "to_stage": to_stage,
+                    "changed_at": changed_at,
+                }
             )
         first = times[0] if len(path) > 1 else last_change
         deal["created_at"] = first - timedelta(days=self.rng.randint(3, 12))
@@ -371,16 +461,26 @@ class Builder:
         ):
             if rows:
                 conn.execute(insert(table), rows)
-        return {"organizations": len(self.orgs), "contacts": len(self.contacts), "deals": len(self.deals), "activities": len(self.activities)}
+        return {
+            "organizations": len(self.orgs),
+            "contacts": len(self.contacts),
+            "deals": len(self.deals),
+            "activities": len(self.activities),
+        }
 
 
-def build_standard(b: Builder) -> None:
+def _add_organizations(b: Builder) -> dict[str, dict]:
+    """Returns them by name."""
     rng = b.rng
-    orgs = {}
+    orgs: dict[str, dict] = {}
     for name, industry, web, notes in ORGANIZATIONS:
         orgs[name] = b.add_org(name, industry, web, notes, b.days(-rng.randint(380, 700)))
+    return orgs
 
-    # Contacts: two at each organization, three at ten of them, 60 in all
+
+def _add_contacts(b: Builder, orgs: dict[str, dict]) -> dict[str, list[dict]]:
+    """Two at each organization, three at ten of them, 60 in all. Returns them by their organization's name."""
+    rng = b.rng
     names = [f"{first} {last}" for first, last in zip(FIRST_NAMES * 2, LAST_NAMES + LAST_NAMES[::-1])]
     rng.shuffle(names)
     third = set(rng.sample(sorted(orgs), 10))
@@ -393,68 +493,117 @@ def build_standard(b: Builder) -> None:
             contact = b.add_contact(names[n], org, title, "lead", n, b.days(-rng.randint(200, 370)))
             people[org_name].append(contact)
             n += 1
+    return people
 
-    def main_contact(org_name: str, index: int) -> dict | None:
-        if index % 11 == 5:  # a few deals have no main contact
-            return None
-        group = people[org_name]
-        return group[index % len(group)]
 
-    # Open deals
+def _main_contact(people: dict[str, list[dict]], org_name: str, index: int) -> dict | None:
+    if index % 11 == 5:  # a few deals have no main contact
+        return None
+    group = people[org_name]
+    return group[index % len(group)]
+
+
+def _add_open_deals(b: Builder, orgs: dict[str, dict], people: dict[str, list[dict]]) -> None:
+    rng = b.rng
     for i, (stage, name, org_name, value, days, probability) in enumerate(OPEN_DEALS):
         path = rules.OPEN_STAGES[: rules.OPEN_STAGES.index(stage) + 1]
         if name in RECENT_STAGE_CHANGES:
             ago, at = RECENT_STAGE_CHANGES[name]
         else:
             ago, at = rng.randint(7, 40), b.work_time()
-        contact = main_contact(org_name, i)
-        b.add_deal(name, orgs[org_name], contact, stage, value, b.days(days), None, probability, path, b.at(b.days(-ago), at))
+        contact = _main_contact(people, org_name, i)
+        b.add_deal(
+            name, orgs[org_name], contact, stage, value, b.days(days), None, probability, path, b.at(b.days(-ago), at)
+        )
         if contact and contact["status"] == "lead":
             contact["status"] = STATUS_FOR_OPEN[stage]
 
-    # Won deals: the main contact became a customer
+
+def _add_won_deals(b: Builder, orgs: dict[str, dict], people: dict[str, list[dict]]) -> None:
+    """The main contact of each became a customer."""
     for i, (months_ago, day, name, org_name, value) in enumerate(WON_DEALS):
         closed = b.month_day(months_ago, day)
-        contact = main_contact(org_name, i + 1)
+        contact = _main_contact(people, org_name, i + 1)
         at = b.work_time()  # drawn for every deal, so the random numbers after it stay the same
-        b.add_deal(name, orgs[org_name], contact, "won", value, closed, closed, None, rules.FUNNEL_STAGES, b.at(closed, RECENT_WIN_TIMES.get(name, at)))
+        b.add_deal(
+            name,
+            orgs[org_name],
+            contact,
+            "won",
+            value,
+            closed,
+            closed,
+            None,
+            rules.FUNNEL_STAGES,
+            b.at(closed, RECENT_WIN_TIMES.get(name, at)),
+        )
         if contact:
             contact["status"] = "customer"
 
-    # Lost deals, each after the last open stage it reached
+
+def _add_lost_deals(b: Builder, orgs: dict[str, dict], people: dict[str, list[dict]]) -> None:
+    """Each was lost after the last open stage it reached."""
     for i, (reached, months_ago, day, name, org_name, value) in enumerate(LOST_DEALS):
         closed = b.month_day(months_ago, day)
         path = rules.OPEN_STAGES[: rules.OPEN_STAGES.index(reached) + 1] + ["lost"]
-        b.add_deal(name, orgs[org_name], main_contact(org_name, i + 2), "lost", value, closed, closed, None, path, b.at(closed, b.work_time()))
+        b.add_deal(
+            name,
+            orgs[org_name],
+            _main_contact(people, org_name, i + 2),
+            "lost",
+            value,
+            closed,
+            closed,
+            None,
+            path,
+            b.at(closed, b.work_time()),
+        )
 
-    # Some contacts without deals are qualified
+
+def _qualify_some_leads(b: Builder) -> None:
+    """Some contacts without deals are qualified."""
     for contact in b.contacts:
-        if contact["status"] == "lead" and rng.random() < 0.3:
+        if contact["status"] == "lead" and b.rng.random() < 0.3:
             contact["status"] = "qualified"
 
-    by_name = {d["name"]: d for d in b.deals}
 
-    # Follow-ups not done: 4 overdue, 2 today, 8 in the next two weeks
+def _add_follow_ups(b: Builder) -> None:
+    """Follow-ups not done: 4 overdue, 2 today, 8 in the next two weeks."""
+    by_name = {d["name"]: d for d in b.deals}
     for kind, text, deal_name, days in FOLLOW_UPS:
         due = b.days(days)
         # Logged over a week ago, so the latest entries in recent activity are the ones the mockup shows
-        logged = min(due, b.today) - timedelta(days=rng.randint(8, 14))
+        logged = min(due, b.today) - timedelta(days=b.rng.randint(8, 14))
         b.add_activity(kind, text, b.at(logged, b.work_time()), deal=by_name[deal_name], follow_up=due)
 
-    # The latest entries
+
+def _add_latest_activities(b: Builder) -> None:
+    by_name = {d["name"]: d for d in b.deals}
     for kind, text, deal_name, ago, at in RECENT_ACTIVITIES:
         b.add_activity(kind, text, b.at(b.days(-ago), at), deal=by_name[deal_name])
 
-    # Follow-ups already done
+
+def _add_done_follow_ups(b: Builder) -> None:
+    rng = b.rng
     done_deals = [d for d in b.deals if d["stage"] != "lost"]
     for i in range(12):
         deal = done_deals[(i * 5) % len(done_deals)]
         kind = ["call", "email", "note"][i % 3]
         end = deal["actual_close_date"] or b.today
         logged = end - timedelta(days=rng.randint(8, 30))
-        b.add_activity(kind, rng.choice(TEXTS[kind]), b.at(logged, b.work_time()), deal=deal, follow_up=logged + timedelta(days=rng.randint(2, 7)), done=True)
+        b.add_activity(
+            kind,
+            rng.choice(TEXTS[kind]),
+            b.at(logged, b.work_time()),
+            deal=deal,
+            follow_up=logged + timedelta(days=rng.randint(2, 7)),
+            done=True,
+        )
 
-    # The rest: notes, calls and emails on deals and contacts over the past year, 150 activities in all
+
+def _add_past_activities(b: Builder) -> None:
+    """The rest: notes, calls and emails on deals and contacts over the past year, 150 activities in all."""
+    rng = b.rng
     remaining = 150 - len(b.activities)
     for i in range(remaining):
         kind = ["call", "email", "note"][rng.randrange(3)]
@@ -473,13 +622,73 @@ def build_standard(b: Builder) -> None:
             b.add_activity(kind, text, b.at(min(day, b.days(-6)), b.work_time()), deal=deal)
 
 
+def build_standard(b: Builder) -> None:
+    """The sample data people see. Every step draws from the same random numbers, so changing the order
+    of the steps, or of the draws inside one, changes the data."""
+    orgs = _add_organizations(b)
+    people = _add_contacts(b, orgs)
+    _add_open_deals(b, orgs, people)
+    _add_won_deals(b, orgs, people)
+    _add_lost_deals(b, orgs, people)
+    _qualify_some_leads(b)
+    _add_follow_ups(b)
+    _add_latest_activities(b)
+    _add_done_follow_ups(b)
+    _add_past_activities(b)
+
+
 def build_large(b: Builder, size: int) -> None:
     """About `size` of each record, for the speed run. Names are made from word lists."""
     rng = b.rng
-    words = ["Harbor", "Fern", "Red", "Lark", "Oak", "Granary", "Lowell", "Stone", "North", "Salt", "Cedar", "Blue",
-             "Meadow", "Kestrel", "Quarry", "Juniper", "Copper", "Maple", "Tide", "Pine", "Iron", "Silver", "Wind", "Bright", "Ash"]
-    kinds = ["Freight", "Clinics", "Packaging", "Hotels", "Schools", "Market", "Bakery", "Logistics", "Veterinary", "Brewing",
-             "Credit Union", "Architects", "Farms", "Robotics", "Builders", "Legal", "Foods", "Care", "Marine", "Dental"]
+    words = [
+        "Harbor",
+        "Fern",
+        "Red",
+        "Lark",
+        "Oak",
+        "Granary",
+        "Lowell",
+        "Stone",
+        "North",
+        "Salt",
+        "Cedar",
+        "Blue",
+        "Meadow",
+        "Kestrel",
+        "Quarry",
+        "Juniper",
+        "Copper",
+        "Maple",
+        "Tide",
+        "Pine",
+        "Iron",
+        "Silver",
+        "Wind",
+        "Bright",
+        "Ash",
+    ]
+    kinds = [
+        "Freight",
+        "Clinics",
+        "Packaging",
+        "Hotels",
+        "Schools",
+        "Market",
+        "Bakery",
+        "Logistics",
+        "Veterinary",
+        "Brewing",
+        "Credit Union",
+        "Architects",
+        "Farms",
+        "Robotics",
+        "Builders",
+        "Legal",
+        "Foods",
+        "Care",
+        "Marine",
+        "Dental",
+    ]
     industries = sorted({i for _, i, _, _ in ORGANIZATIONS})
     orgs = []
     for i in range(size):
@@ -487,7 +696,14 @@ def build_large(b: Builder, size: int) -> None:
         orgs.append(b.add_org(name, industries[i % len(industries)], f"org{i}", None, b.days(-rng.randint(380, 700))))
     for i in range(size):
         name = f"{FIRST_NAMES[i % len(FIRST_NAMES)]} {LAST_NAMES[(i // len(FIRST_NAMES)) % len(LAST_NAMES)]}"
-        b.add_contact(name, orgs[i % size], JOB_TITLES[i % len(JOB_TITLES)], ["lead", "qualified", "customer"][i % 3], i, b.days(-rng.randint(200, 370)))
+        b.add_contact(
+            name,
+            orgs[i % size],
+            JOB_TITLES[i % len(JOB_TITLES)],
+            ["lead", "qualified", "customer"][i % 3],
+            i,
+            b.days(-rng.randint(200, 370)),
+        )
     for i in range(size):
         stage = rng.choices(rules.STAGES, weights=[8, 8, 8, 8, 40, 28])[0]
         org = orgs[rng.randrange(size)]
@@ -502,15 +718,34 @@ def build_large(b: Builder, size: int) -> None:
             expected = actual = closed
             path = rules.FUNNEL_STAGES if stage == "won" else rules.OPEN_STAGES[: rng.randint(1, 4)] + ["lost"]
             last = b.at(closed, b.work_time())
-        b.add_deal(f"Deal {i + 1}: {rng.choice(['Network', 'Sensors', 'Portal', 'Upgrade', 'Support', 'Rollout'])}", org, contact, stage, value, expected, actual, None, path, last)
+        b.add_deal(
+            f"Deal {i + 1}: {rng.choice(['Network', 'Sensors', 'Portal', 'Upgrade', 'Support', 'Rollout'])}",
+            org,
+            contact,
+            stage,
+            value,
+            expected,
+            actual,
+            None,
+            path,
+            last,
+        )
     for i in range(size):
         kind = ["call", "email", "note"][i % 3]
         due = b.days(rng.randint(-10, 20)) if i % 10 == 0 else None
         occurred = b.at(b.days(-rng.randint(1, 300)), b.work_time())
         if i % 2:
-            b.add_activity(kind, rng.choice(TEXTS[kind]), occurred, deal=b.deals[rng.randrange(len(b.deals))], follow_up=due)
+            b.add_activity(
+                kind, rng.choice(TEXTS[kind]), occurred, deal=b.deals[rng.randrange(len(b.deals))], follow_up=due
+            )
         else:
-            b.add_activity(kind, rng.choice(TEXTS[kind]), occurred, contact=b.contacts[rng.randrange(len(b.contacts))], follow_up=due)
+            b.add_activity(
+                kind,
+                rng.choice(TEXTS[kind]),
+                occurred,
+                contact=b.contacts[rng.randrange(len(b.contacts))],
+                follow_up=due,
+            )
 
 
 def _clear(conn: Connection) -> None:
@@ -519,7 +754,7 @@ def _clear(conn: Connection) -> None:
 
 
 def _mark_added(conn: Connection) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if conn.execute(select(app_state.c.id)).first() is None:
         conn.execute(insert(app_state).values(id=1, sample_data_added=True, created_at=now, updated_at=now))
     else:

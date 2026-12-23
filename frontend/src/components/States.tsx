@@ -8,11 +8,18 @@ import { cn } from "@/lib/utils";
 
 /** A grey shape standing in for content while it loads. */
 export function Bone({ className }: { className?: string }) {
-  return <div className={cn("rounded-md bg-light animate-[pulse-soft_1.4s_ease-in-out_infinite]", className)} aria-hidden />;
+  return (
+    <div className={cn("rounded-md bg-light animate-[pulse-soft_1.4s_ease-in-out_infinite]", className)} aria-hidden />
+  );
 }
 
 export function BandBone({ className }: { className?: string }) {
-  return <div className={cn("rounded-md bg-white/10 animate-[pulse-soft_1.4s_ease-in-out_infinite]", className)} aria-hidden />;
+  return (
+    <div
+      className={cn("rounded-md bg-white/10 animate-[pulse-soft_1.4s_ease-in-out_infinite]", className)}
+      aria-hidden
+    />
+  );
 }
 
 export function LoadingTable() {

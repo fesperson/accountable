@@ -1,7 +1,7 @@
 """Settings from environment variables, and the one place "today" comes from."""
 
 import os
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -31,10 +31,10 @@ def today() -> date:
 
 def now() -> datetime:
     """The current time in UTC. With ACCOUNTABLE_TODAY set, the time of day is kept and the date is fixed."""
-    current = datetime.now(timezone.utc)
+    current = datetime.now(UTC)
     fixed = os.environ.get("ACCOUNTABLE_TODAY")
     if fixed:
         local = datetime.now().astimezone()
         d = date.fromisoformat(fixed)
-        return local.replace(year=d.year, month=d.month, day=d.day).astimezone(timezone.utc)
+        return local.replace(year=d.year, month=d.month, day=d.day).astimezone(UTC)
     return current

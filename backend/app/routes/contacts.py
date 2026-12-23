@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, Response
-from sqlalchemy import Connection, Engine, delete, insert, select, update
+from fastapi import APIRouter, Response
+from sqlalchemy import Connection, delete, insert, select, update
 
 from .. import records, timeline
 from ..errors import invalid, not_found
 from ..schemas import ContactCreate, ContactDetail, ContactOut, ContactUpdate, TimelineEntry
 from ..tables import contacts, deals, organizations
-from .deps import engine
+from .deps import Database
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -20,33 +20,35 @@ def _detail(conn: Connection, contact_id: int) -> dict:
     if contact is None:
         raise not_found("contact")
     org_id = contact["organization_id"]
-    contact["organization"] = records.one(records.organization_rows(conn, organizations.c.id == org_id)) if org_id else None
+    contact["organization"] = (
+        records.one(records.organization_rows(conn, organizations.c.id == org_id)) if org_id else None
+    )
     contact["deals"] = records.deal_rows(conn, deals.c.main_contact_id == contact_id)
     return contact
 
 
 @router.get("", response_model=list[ContactOut])
-def list_contacts(db: Engine = Depends(engine)) -> list[dict]:
+def list_contacts(db: Database) -> list[dict]:
     with db.connect() as conn:
         return records.contact_rows(conn)
 
 
 @router.post("", response_model=ContactDetail, status_code=201)
-def add_contact(body: ContactCreate, db: Engine = Depends(engine)) -> dict:
+def add_contact(body: ContactCreate, db: Database) -> dict:
     with db.begin() as conn:
         check_organization(conn, body.organization_id)
-        contact_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+        contact_id = conn.execute(insert(contacts).values(**body.model_dump()).returning(contacts.c.id)).scalar_one()
         return _detail(conn, contact_id)
 
 
 @router.get("/{contact_id}", response_model=ContactDetail)
-def get_contact(contact_id: int, db: Engine = Depends(engine)) -> dict:
+def get_contact(contact_id: int, db: Database) -> dict:
     with db.connect() as conn:
         return _detail(conn, contact_id)
 
 
 @router.patch("/{contact_id}", response_model=ContactDetail)
-def change_contact(contact_id: int, body: ContactUpdate, db: Engine = Depends(engine)) -> dict:
+def change_contact(contact_id: int, body: ContactUpdate, db: Database) -> dict:
     with db.begin() as conn:
         _detail(conn, contact_id)
         changes = body.model_dump(include=body.model_fields_set)
@@ -58,7 +60,7 @@ def change_contact(contact_id: int, body: ContactUpdate, db: Engine = Depends(en
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, db: Engine = Depends(engine)) -> Response:
+def delete_contact(contact_id: int, db: Database) -> Response:
     """Deletes their own activities and keeps their deals, without a main contact (K4)."""
     with db.begin() as conn:
         if conn.execute(delete(contacts).where(contacts.c.id == contact_id)).rowcount == 0:
@@ -67,7 +69,7 @@ def delete_contact(contact_id: int, db: Engine = Depends(engine)) -> Response:
 
 
 @router.get("/{contact_id}/timeline", response_model=list[TimelineEntry])
-def contact_timeline(contact_id: int, db: Engine = Depends(engine)) -> list[dict]:
+def contact_timeline(contact_id: int, db: Database) -> list[dict]:
     with db.connect() as conn:
         if conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
             raise not_found("contact")

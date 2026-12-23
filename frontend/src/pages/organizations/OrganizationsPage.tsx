@@ -15,7 +15,12 @@ import { organizationDeleteText } from "./deleteText";
 
 const COLUMNS: Column<Organization>[] = [
   { id: "name", header: "Name", value: (o) => o.name },
-  { id: "website", header: "Website", value: (o) => o.website, cell: (o) => <WebsiteLink url={o.website} className="text-green-text underline-offset-2 hover:underline" /> },
+  {
+    id: "website",
+    header: "Website",
+    value: (o) => o.website,
+    cell: (o) => <WebsiteLink url={o.website} className="text-green-text underline-offset-2 hover:underline" />,
+  },
   { id: "industry", header: "Industry", value: (o) => o.industry },
   { id: "contacts", header: "Contacts", value: (o) => o.contact_count, kind: "number", align: "right" },
   { id: "open_deals", header: "Open deals", value: (o) => o.open_deal_count, kind: "number", align: "right" },
@@ -29,18 +34,19 @@ export function OrganizationsPage() {
   const remove = useDeleteOrganization();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const [editing, setEditing] = useState<Organization | "new" | null>(null);
+  // ?add=1 comes from the dashboard and the contact and deal forms when there are no organizations yet (F4)
+  const addRequested = params.get("add") === "1";
+  const [editing, setEditing] = useState<Organization | "new" | null>(addRequested ? "new" : null);
   const [deleting, setDeleting] = useState<Organization | null>(null);
 
-  // ?add=1 comes from the contact and deal forms when there are no organizations yet (F4)
+  // Once the dialog is open the address loses ?add=1, so a refresh doesn't open it again
   useEffect(() => {
-    if (params.get("add") === "1") {
-      setEditing("new");
+    if (addRequested) {
       const next = new URLSearchParams(params);
       next.delete("add");
       setParams(next, { replace: true });
     }
-  }, [params, setParams]);
+  }, [addRequested, params, setParams]);
 
   const onEdit = useCallback((o: Organization) => setEditing(o), []);
   const onDelete = useCallback((o: Organization) => setDeleting(o), []);
@@ -83,7 +89,11 @@ export function OrganizationsPage() {
           />
         </Panel>
       )}
-      <OrganizationDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} organization={editing === "new" || editing === null ? undefined : editing} />
+      <OrganizationDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        organization={editing === "new" || editing === null ? undefined : editing}
+      />
       {deleting ? (
         <ConfirmDelete
           open

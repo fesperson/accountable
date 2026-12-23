@@ -52,7 +52,10 @@ function Contact({ contact }: { contact: ContactDetail }) {
             {
               label: "Organization",
               value: contact.organization ? (
-                <Link to={`/organizations/${contact.organization.id}`} className="text-green underline-offset-2 hover:underline">
+                <Link
+                  to={`/organizations/${contact.organization.id}`}
+                  className="text-green underline-offset-2 hover:underline"
+                >
                   {contact.organization.name}
                 </Link>
               ) : (
@@ -60,7 +63,16 @@ function Contact({ contact }: { contact: ContactDetail }) {
               ),
             },
             { label: "Job title", value: contact.job_title ?? "Not set" },
-            { label: "Email", value: contact.email ? <a href={`mailto:${contact.email}`} className="underline-offset-2 hover:underline">{contact.email}</a> : "Not set" },
+            {
+              label: "Email",
+              value: contact.email ? (
+                <a href={`mailto:${contact.email}`} className="underline-offset-2 hover:underline">
+                  {contact.email}
+                </a>
+              ) : (
+                "Not set"
+              ),
+            },
             { label: "Phone", value: contact.phone ? <span className="num">{contact.phone}</span> : "Not set" },
           ]}
         />
@@ -73,7 +85,14 @@ function Contact({ contact }: { contact: ContactDetail }) {
             {contact.organization ? (
               <Facts
                 rows={[
-                  { label: "Name", value: <Link to={`/organizations/${contact.organization.id}`} className={link}>{contact.organization.name}</Link> },
+                  {
+                    label: "Name",
+                    value: (
+                      <Link to={`/organizations/${contact.organization.id}`} className={link}>
+                        {contact.organization.name}
+                      </Link>
+                    ),
+                  },
                   { label: "Industry", value: contact.organization.industry ?? "Not set" },
                   { label: "Contacts", value: <span className="num">{contact.organization.contact_count}</span> },
                 ]}
@@ -91,7 +110,9 @@ function Contact({ contact }: { contact: ContactDetail }) {
               </Button>
             }
           >
-            <p className="-mt-2 mb-3 text-[13.5px] text-soft">Deals {contact.name.split(" ")[0]} is the main contact for</p>
+            <p className="-mt-2 mb-3 text-[13.5px] text-soft">
+              Deals {contact.name.split(" ")[0]} is the main contact for
+            </p>
             {contact.deals.length === 0 ? (
               <p className="text-soft">None yet.</p>
             ) : (
@@ -99,7 +120,10 @@ function Contact({ contact }: { contact: ContactDetail }) {
                 {contact.deals.map((d) => (
                   <li key={d.id} className="py-2.5">
                     <div className="flex items-baseline justify-between gap-3">
-                      <Link to={`/deals/${d.id}`} className="font-semibold underline-offset-2 hover:text-green-text hover:underline">
+                      <Link
+                        to={`/deals/${d.id}`}
+                        className="font-semibold underline-offset-2 hover:text-green-text hover:underline"
+                      >
                         {d.name}
                       </Link>
                       <span className="num text-[14px] font-semibold">{money(d.value_cents)}</span>
@@ -119,7 +143,9 @@ function Contact({ contact }: { contact: ContactDetail }) {
         </div>
       </div>
       {dialog === "edit" ? <ContactDialog open onOpenChange={close} contact={contact} /> : null}
-      {dialog === "deal" ? <DealDialog open onOpenChange={close} organizationId={contact.organization_id} contactId={contact.id} /> : null}
+      {dialog === "deal" ? (
+        <DealDialog open onOpenChange={close} organizationId={contact.organization_id} contactId={contact.id} />
+      ) : null}
       <ConfirmDelete
         open={dialog === "delete"}
         onOpenChange={close}

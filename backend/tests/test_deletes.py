@@ -1,16 +1,17 @@
+from app.tables import activities, stage_changes
+from conftest import ok
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select
 
-from app.tables import activities, stage_changes
-from conftest import ok
 
-
-def count(engine: Engine, table) -> int:  # noqa: ANN001
+def count(engine: Engine, table) -> int:
     with engine.connect() as conn:
         return conn.execute(select(func.count()).select_from(table)).scalar_one()
 
 
-def test_deleting_an_organization_keeps_its_contacts_and_deals(client: TestClient, make_org, make_contact, make_deal) -> None:  # noqa: ANN001
+def test_deleting_an_organization_keeps_its_contacts_and_deals(
+    client: TestClient, make_org, make_contact, make_deal
+) -> None:
     org = make_org()
     for name in ["A", "B", "C"]:
         make_contact(organization_id=org["id"], name=name)
@@ -25,7 +26,7 @@ def test_deleting_an_organization_keeps_its_contacts_and_deals(client: TestClien
     assert len(deals) == 2 and all(d["organization_id"] is None for d in deals)
 
 
-def test_deleting_a_contact(client: TestClient, engine: Engine, make_contact, make_deal, make_activity) -> None:  # noqa: ANN001
+def test_deleting_a_contact(client: TestClient, engine: Engine, make_contact, make_deal, make_activity) -> None:
     contact = make_contact()
     other = make_contact(name="Other")
     deal = make_deal(main_contact_id=contact["id"])
@@ -41,7 +42,7 @@ def test_deleting_a_contact(client: TestClient, engine: Engine, make_contact, ma
     assert kept["main_contact_id"] is None
 
 
-def test_deleting_a_deal(client: TestClient, engine: Engine, make_contact, make_deal, make_activity) -> None:  # noqa: ANN001
+def test_deleting_a_deal(client: TestClient, engine: Engine, make_contact, make_deal, make_activity) -> None:
     contact = make_contact()
     deal = make_deal(main_contact_id=contact["id"])
     ok(client.post(f"/api/deals/{deal['id']}/move", json={"stage": "qualified"}))

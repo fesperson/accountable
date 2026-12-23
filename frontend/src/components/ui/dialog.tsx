@@ -1,5 +1,5 @@
 import { AlertDialog, Dialog } from "radix-ui";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export function DialogFrame({
   description,
   children,
   className,
+  initialFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,18 +22,32 @@ export function DialogFrame({
   description?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** What gets the focus when the dialog opens. Without it, that's the first button or field. */
+  initialFocus?: RefObject<HTMLElement | null>;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className={overlay} />
-        <Dialog.Content className={cn(content, className)} aria-describedby={description ? undefined : undefined}>
+        <Dialog.Content
+          className={cn(content, className)}
+          aria-describedby={description ? undefined : undefined}
+          onOpenAutoFocus={(event) => {
+            if (!initialFocus?.current) return;
+            // Radix would focus the first control, the Close button
+            event.preventDefault();
+            initialFocus.current.focus();
+          }}
+        >
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-[21px] font-semibold tracking-[-0.015em]">{title}</Dialog.Title>
               {description ? <Dialog.Description className="mt-1 text-soft">{description}</Dialog.Description> : null}
             </div>
-            <Dialog.Close className="-mt-1 -mr-2 grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-soft hover:bg-light" aria-label="Close">
+            <Dialog.Close
+              className="-mt-1 -mr-2 grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-soft hover:bg-light"
+              aria-label="Close"
+            >
               <X size={18} aria-hidden />
             </Dialog.Close>
           </div>

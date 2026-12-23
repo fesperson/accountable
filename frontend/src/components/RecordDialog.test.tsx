@@ -44,7 +44,9 @@ test("required fields are marked", () => {
 });
 
 test("the server's message shows beside its field, and nothing typed is lost", async () => {
-  const save = vi.fn().mockRejectedValue(new ApiError("Check the highlighted fields.", 422, { email: "Enter a valid email address." }));
+  const save = vi
+    .fn()
+    .mockRejectedValue(new ApiError("Check the highlighted fields.", 422, { email: "Enter a valid email address." }));
   render(<ContactForm save={save} />);
   const user = userEvent.setup();
   await user.type(screen.getByRole("textbox", { name: /^Name.*required/ }), "Dana Whitfield");

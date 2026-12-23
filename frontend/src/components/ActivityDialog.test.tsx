@@ -25,14 +25,18 @@ const activity: Activity = {
 };
 
 function renderDialog(onOpenChange = vi.fn()) {
-  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false }, mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false }, mutations: { retry: false } },
+  });
   client.setQueryData<Stages>(keys.stages, { today: "2026-12-22", stages: [] });
   const sent: { method: string; url: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init: RequestInit) => {
       sent.push({ method: init.method ?? "GET", url, body: init.body ? JSON.parse(String(init.body)) : undefined });
-      return Promise.resolve(new Response(JSON.stringify(activity), { status: 200, headers: { "Content-Type": "application/json" } }));
+      return Promise.resolve(
+        new Response(JSON.stringify(activity), { status: 200, headers: { "Content-Type": "application/json" } }),
+      );
     }),
   );
   render(

@@ -1,14 +1,15 @@
 import logging
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import create_app
 from conftest import ORIGIN
+from fastapi.testclient import TestClient
 
 
-def test_refused_input_gives_a_message_per_field(client: TestClient, make_org) -> None:  # noqa: ANN001
-    reply = client.post("/api/contacts", json={"name": "", "email": "nope", "organization_id": make_org()["id"], "status": "boss"})
+def test_refused_input_gives_a_message_per_field(client: TestClient, make_org) -> None:
+    reply = client.post(
+        "/api/contacts", json={"name": "", "email": "nope", "organization_id": make_org()["id"], "status": "boss"}
+    )
     assert reply.status_code == 422
     body = reply.json()
     assert body["message"] == "Check the highlighted fields."
@@ -45,16 +46,18 @@ def test_unexpected_error_gives_a_general_message_and_no_data_in_the_log(
 ) -> None:
     from app import records
 
-    def broken(*_args, **_kwargs):  # noqa: ANN002, ANN003, ANN202
+    def broken(*_args, **_kwargs):
         raise RuntimeError("secret customer Dana Whitfield dana@harborlane.example")
 
     monkeypatch.setattr(records, "organization_rows", broken)
     app = create_app(database_url, add_sample_data=False)
     # raise_server_exceptions stays on: if the error reached the server, which logs it with its traceback
     # and message, this request would raise instead of returning the 500
-    with TestClient(app, base_url="http://localhost:8000", headers={"Origin": ORIGIN}) as client:
-        with caplog.at_level(logging.INFO):
-            reply = client.get("/api/organizations")
+    with (
+        TestClient(app, base_url="http://localhost:8000", headers={"Origin": ORIGIN}) as client,
+        caplog.at_level(logging.INFO),
+    ):
+        reply = client.get("/api/organizations")
     assert reply.status_code == 500
     assert reply.json()["message"].startswith("Something went wrong on our side.")
     assert "Dana" not in reply.text

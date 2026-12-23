@@ -3,12 +3,20 @@
 import calendar
 from collections import defaultdict
 from datetime import date
+from typing import TypedDict
 
 from sqlalchemy import Connection, func, select
 
 from . import config, rules
 from .tables import activities, contacts, deals, organizations, stage_changes
 from .timeline import activity_rows, newest_first, stage_change_rows
+
+
+class _Month(TypedDict):
+    month: str
+    label: str
+    revenue_cents: int
+    count: int
 
 
 def _month_start(d: date, back: int) -> date:
@@ -18,15 +26,29 @@ def _month_start(d: date, back: int) -> date:
 
 def figures(conn: Connection) -> dict:
     today = config.today()
-    all_deals = [dict(r._mapping) for r in conn.execute(select(deals.c.id, deals.c.stage, deals.c.value_cents, deals.c.probability, deals.c.expected_close_date, deals.c.actual_close_date))]
+    all_deals = [
+        dict(r._mapping)
+        for r in conn.execute(
+            select(
+                deals.c.id,
+                deals.c.stage,
+                deals.c.value_cents,
+                deals.c.probability,
+                deals.c.expected_close_date,
+                deals.c.actual_close_date,
+            )
+        )
+    ]
     open_deals = [d for d in all_deals if rules.is_open(d["stage"])]
     won = [d for d in all_deals if d["stage"] == "won"]
 
     # D2: the last 12 months, this one included, by actual close date
-    months = []
+    months: list[_Month] = []
     for back in range(11, -1, -1):
         start = _month_start(today, back)
-        in_month = [d for d in won if (d["actual_close_date"].year, d["actual_close_date"].month) == (start.year, start.month)]
+        in_month = [
+            d for d in won if (d["actual_close_date"].year, d["actual_close_date"].month) == (start.year, start.month)
+        ]
         months.append(
             {
                 "month": f"{start.year}-{start.month:02d}",
@@ -65,7 +87,12 @@ def figures(conn: Connection) -> dict:
         for stage in rules.funnel_reach(rules.furthest_stage(d["stage"], history[d["id"]])):
             reach[stage].append(d)
     funnel = [
-        {"stage": s, "name": rules.STAGE_NAMES[s], "count": len(reach[s]), "value_cents": sum(d["value_cents"] for d in reach[s])}
+        {
+            "stage": s,
+            "name": rules.STAGE_NAMES[s],
+            "count": len(reach[s]),
+            "value_cents": sum(d["value_cents"] for d in reach[s]),
+        }
         for s in rules.FUNNEL_STAGES
     ]
 
@@ -79,7 +106,8 @@ def figures(conn: Connection) -> dict:
 
     # D5: the latest 10 activities and stage changes
     latest = newest_first(
-        activity_rows(conn, order_by=[activities.c.occurred_at.desc(), activities.c.id.desc()], limit=10) + stage_change_rows(conn, limit=10)
+        activity_rows(conn, order_by=[activities.c.occurred_at.desc(), activities.c.id.desc()], limit=10)
+        + stage_change_rows(conn, limit=10)
     )[:10]
     recent = [
         {
@@ -94,14 +122,18 @@ def figures(conn: Connection) -> dict:
         for e in latest
     ]
 
-    record_count = sum(conn.execute(select(func.count()).select_from(t)).scalar_one() for t in (organizations, contacts, deals))
+    record_count = sum(
+        conn.execute(select(func.count()).select_from(t)).scalar_one() for t in (organizations, contacts, deals)
+    )
     last_month = _month_start(today, 1)
     return {
         "today": today,
         "open_pipeline_cents": sum(d["value_cents"] for d in open_deals),
         "open_count": len(open_deals),
         "late_count": sum(1 for d in open_deals if rules.is_late(d["stage"], d["expected_close_date"], today)),
-        "expected_revenue_cents": rules.expected_revenue_cents((d["value_cents"], d["probability"]) for d in open_deals),
+        "expected_revenue_cents": rules.expected_revenue_cents(
+            (d["value_cents"], d["probability"]) for d in open_deals
+        ),
         "won_this_month_cents": months[-1]["revenue_cents"],
         "won_this_month_count": months[-1]["count"],
         "won_last_month_cents": months[-2]["revenue_cents"],

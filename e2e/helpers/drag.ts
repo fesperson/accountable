@@ -1,7 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 
 /** Drags with the mouse in small steps, past the library's threshold, and drops on `target`. */
-export async function mouseDrag(page: Page, card: Locator, target: Locator, { offsetY = 12 }: { offsetY?: number } = {}) {
+export async function mouseDrag(
+  page: Page,
+  card: Locator,
+  target: Locator,
+  { offsetY = 12 }: { offsetY?: number } = {},
+) {
   await card.scrollIntoViewIfNeeded();
   const from = await card.boundingBox();
   const to = await target.boundingBox();
@@ -22,7 +27,11 @@ export async function mouseDrag(page: Page, card: Locator, target: Locator, { of
 }
 
 /** Drags with the keyboard: space to lift, arrows to move, space to drop. */
-export async function keyboardDrag(page: Page, card: Locator, moves: ("ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight")[]) {
+export async function keyboardDrag(
+  page: Page,
+  card: Locator,
+  moves: ("ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight")[],
+) {
   await card.focus();
   await page.keyboard.press("Space");
   await page.waitForTimeout(120);

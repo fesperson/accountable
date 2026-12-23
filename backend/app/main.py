@@ -1,7 +1,7 @@
 """The FastAPI app."""
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
@@ -16,7 +16,7 @@ logging.getLogger("alembic").setLevel(logging.WARNING)
 
 def create_app(database_url: str | None = None, add_sample_data: bool = True) -> FastAPI:
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         engine = db.make_engine(database_url or config.database_url())
         db.upgrade(engine)
         if add_sample_data:

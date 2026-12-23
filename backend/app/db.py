@@ -15,7 +15,7 @@ def make_engine(url: str) -> Engine:
     if is_sqlite:
 
         @event.listens_for(engine, "connect")
-        def _sqlite_pragmas(dbapi_connection, _record):  # noqa: ANN001
+        def _sqlite_pragmas(dbapi_connection, _record):
             # The one exception to "no raw SQL" (C10): SQLite only checks links and waits
             # for locks after these PRAGMA commands, which can only be sent as text.
             cursor = dbapi_connection.cursor()

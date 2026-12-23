@@ -14,12 +14,20 @@ const ORIGIN = { Origin: "http://localhost:5273" };
 const windows = process.platform === "win32";
 
 function start(): ChildProcess {
-  return spawn(windows ? "uv.exe" : "uv", ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(PORT), "--log-level", "warning"], {
-    cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DATABASE_URL: `sqlite:///${DATABASE.split(path.sep).join("/")}`, ACCOUNTABLE_FRONTEND_PORT: "5273" },
-    stdio: "ignore",
-    detached: !windows,
-  });
+  return spawn(
+    windows ? "uv.exe" : "uv",
+    ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(PORT), "--log-level", "warning"],
+    {
+      cwd: root,
+      env: {
+        ...process.env,
+        ACCOUNTABLE_DATABASE_URL: `sqlite:///${DATABASE.split(path.sep).join("/")}`,
+        ACCOUNTABLE_FRONTEND_PORT: "5273",
+      },
+      stdio: "ignore",
+      detached: !windows,
+    },
+  );
 }
 
 async function stop(child: ChildProcess) {
@@ -36,8 +44,12 @@ test.afterAll(() => {
 test("a change is still there after a stop and start, and emptied data stays empty", async ({ request }) => {
   test.setTimeout(90_000);
   for (const suffix of ["", "-wal", "-shm"]) rmSync(DATABASE + suffix, { force: true });
-  const healthy = async () => expect.poll(async () => (await request.get(`${BASE}/health`).catch(() => null))?.status(), { timeout: 30_000 }).toBe(200);
-  const names = async () => ((await (await request.get(`${BASE}/organizations`)).json()) as { name: string }[]).map((o) => o.name);
+  const healthy = async () =>
+    expect
+      .poll(async () => (await request.get(`${BASE}/health`).catch(() => null))?.status(), { timeout: 30_000 })
+      .toBe(200);
+  const names = async () =>
+    ((await (await request.get(`${BASE}/organizations`)).json()) as { name: string }[]).map((o) => o.name);
 
   // The first start adds the sample data
   let server = start();

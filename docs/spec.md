@@ -319,7 +319,9 @@ The browser talks only to Vite, which passes requests under `/api` to the backen
 ```
 package.json            commands, with frontend/ as a workspace
 pyproject.toml, uv.lock
+eslint.config.js        lint rules; formatting is in .prettierrc.json
 scripts/                dev.mjs checks, installs and starts both servers;
+                        check.mjs runs every check and test;
                         others run the test servers and the speed run
 backend/app/
   main.py               puts the app together
@@ -508,8 +510,10 @@ Other programs running on the same computer can still reach the app. Closing tha
 
 `npm test` runs everything, using its own database and ports, so it never touches real data and works while the app is running.
 
+`npm run check` runs `npm test` after the formatting, lint, type and secret checks (`AGENTS.md` lists them). Unit tests must cover at least 80% of the backend and of the frontend.
+
 - **pytest:** every rule in sections 2, 6 and 8, the dashboard's figures against a small set of data worked out by hand, the delete rules, and the sample data.
-- **Vitest:** the board's figures, formats, search and sorting, and the forms' error messages.
+- **Vitest:** the board's figures, formats, search and sorting, the forms and what they send, and each page with a pretend server.
 - **Playwright, in Chrome:** the journeys below, with the test failing on any browser console error.
 
 `npm run test:speed` is separate: it times the app with 500 of each record against S1 and S2, in a database of its own.

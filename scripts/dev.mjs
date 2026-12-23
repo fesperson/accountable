@@ -32,17 +32,23 @@ function run(command, args) {
 
 // 1. What's needed first
 if (!nodeIsRecentEnough(process.version)) {
-  stop(`Accountable needs Node.js 24 or later, and this is ${process.version}. Install the current LTS from https://nodejs.org.`);
+  stop(
+    `Accountable needs Node.js 24 or later, and this is ${process.version}. Install the current LTS from https://nodejs.org.`,
+  );
 }
 const uvCheck = spawnSync(names.uv, ["--version"], { ...spawnOptions, stdio: "ignore" });
 if (uvCheck.error || uvCheck.status !== 0) {
-  stop("Accountable needs uv, which runs its Python backend. Install it from https://docs.astral.sh/uv/getting-started/installation/ and run npm run dev again.");
+  stop(
+    "Accountable needs uv, which runs its Python backend. Install it from https://docs.astral.sh/uv/getting-started/installation/ and run npm run dev again.",
+  );
 }
 
 // 2. Ports
 const taken = await firstTakenPort([apiPort, frontendPort]);
 if (taken !== null) {
-  stop(`Port ${taken} is already in use, so Accountable can't start. It may already be running in another window. Close it, or stop whatever uses port ${taken}, then run npm run dev again.`);
+  stop(
+    `Port ${taken} is already in use, so Accountable can't start. It may already be running in another window. Close it, or stop whatever uses port ${taken}, then run npm run dev again.`,
+  );
 }
 
 // 3. Installs
@@ -110,7 +116,11 @@ process.on("SIGTERM", () => {
   process.exit(0);
 });
 
-start(names.uv, ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort), "--no-access-log"], "backend");
+start(
+  names.uv,
+  ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort), "--no-access-log"],
+  "backend",
+);
 
 if (!(await waitForReply(`http://127.0.0.1:${apiPort}/api/health`))) {
   shutdown();

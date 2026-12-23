@@ -1,0 +1,8 @@
+# Used only for scanning the files on disk, where the git-ignored .env is meant to hold real keys.
+# The scan of git's history doesn't use this file, so a .env that gets committed is still caught.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env at the repo root"
+paths = ['''^(\./)?\.env$''']

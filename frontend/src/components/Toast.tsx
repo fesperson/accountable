@@ -23,7 +23,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed bottom-6 left-1/2 z-[70] -translate-x-1/2" role="status" aria-live="polite">
+      <div
+        className="pointer-events-none fixed bottom-6 left-1/2 z-[70] -translate-x-1/2"
+        role="status"
+        aria-live="polite"
+      >
         {message ? (
           <div
             key={message.id}
@@ -32,7 +36,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               message.tone === "error" ? "bg-raspberry-dark text-white" : "bg-midnight text-white"
             }`}
           >
-            {message.tone === "error" ? <CircleAlert size={18} aria-hidden /> : <Check size={18} className="text-green" aria-hidden />}
+            {message.tone === "error" ? (
+              <CircleAlert size={18} aria-hidden />
+            ) : (
+              <Check size={18} className="text-green" aria-hidden />
+            )}
             {message.text}
           </div>
         ) : null}

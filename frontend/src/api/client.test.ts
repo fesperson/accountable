@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { api, ApiError, NETWORK_MESSAGE } from "./client";
+import { api, ApiError, errorMessage, NETWORK_MESSAGE } from "./client";
 
 function reply(status: number, body: unknown) {
-  return Promise.resolve(new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+  return Promise.resolve(
+    new Response(body === null ? null : JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -21,7 +26,9 @@ describe("api", () => {
   });
 
   test("the server's message and fields reach an ApiError", async () => {
-    vi.stubGlobal("fetch", () => reply(422, { message: "Check the highlighted fields.", fields: { email: "Enter a valid email address." } }));
+    vi.stubGlobal("fetch", () =>
+      reply(422, { message: "Check the highlighted fields.", fields: { email: "Enter a valid email address." } }),
+    );
     const error = await api("/contacts", "POST", {}).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).message).toBe("Check the highlighted fields.");
@@ -44,4 +51,12 @@ describe("api", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response(null, { status: 204 })));
     expect(await api("/deals/1", "DELETE")).toBeUndefined();
   });
+});
+
+test("an error with no message from the server gets a general one", async () => {
+  vi.stubGlobal("fetch", () => reply(400, { detail: "x" }));
+  const error = (await api("/deals").catch((e: unknown) => e)) as ApiError;
+  expect(error.network).toBe(false);
+  expect(errorMessage(error)).toBe("The request couldn't be completed. Try again.");
+  expect(errorMessage(new Error("internal detail"))).toBe("Something went wrong. Try again.");
 });

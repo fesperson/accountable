@@ -37,7 +37,12 @@ export function useStages() {
 
 export function useDashboard() {
   // D7: every figure matches the data whenever the dashboard is opened or returned to
-  return useQuery({ queryKey: keys.dashboard, queryFn: () => api<Dashboard>("/dashboard"), refetchOnMount: "always", staleTime: 0 });
+  return useQuery({
+    queryKey: keys.dashboard,
+    queryFn: () => api<Dashboard>("/dashboard"),
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 }
 
 export function useOrganizations() {
@@ -65,7 +70,10 @@ export function useDeal(id: number) {
 }
 
 export function useTimeline(kind: "contact" | "deal", id: number) {
-  return useQuery({ queryKey: keys.timeline(kind, id), queryFn: () => api<TimelineEntry[]>(`/${kind}s/${id}/timeline`) });
+  return useQuery({
+    queryKey: keys.timeline(kind, id),
+    queryFn: () => api<TimelineEntry[]>(`/${kind}s/${id}/timeline`),
+  });
 }
 
 /**
@@ -84,22 +92,39 @@ function useChange<Vars, Result>(fn: (vars: Vars) => Promise<Result>, gone?: (va
   return useMutation({ mutationFn: fn, onSuccess: (_data, vars) => refreshAll(client, gone ? gone(vars) : []) });
 }
 
-export const useAddOrganization = () => useChange((body: OrganizationInput) => api<OrganizationDetail>("/organizations", "POST", body));
+export const useAddOrganization = () =>
+  useChange((body: OrganizationInput) => api<OrganizationDetail>("/organizations", "POST", body));
 export const useChangeOrganization = () =>
-  useChange(({ id, body }: { id: number; body: OrganizationInput }) => api<OrganizationDetail>(`/organizations/${id}`, "PATCH", body));
-export const useDeleteOrganization = () => useChange((id: number) => api<void>(`/organizations/${id}`, "DELETE"), (id) => [keys.organization(id)]);
+  useChange(({ id, body }: { id: number; body: OrganizationInput }) =>
+    api<OrganizationDetail>(`/organizations/${id}`, "PATCH", body),
+  );
+export const useDeleteOrganization = () =>
+  useChange(
+    (id: number) => api<void>(`/organizations/${id}`, "DELETE"),
+    (id) => [keys.organization(id)],
+  );
 
 export const useAddContact = () => useChange((body: ContactInput) => api<ContactDetail>("/contacts", "POST", body));
-export const useChangeContact = () => useChange(({ id, body }: { id: number; body: ContactInput }) => api<ContactDetail>(`/contacts/${id}`, "PATCH", body));
+export const useChangeContact = () =>
+  useChange(({ id, body }: { id: number; body: ContactInput }) => api<ContactDetail>(`/contacts/${id}`, "PATCH", body));
 export const useDeleteContact = () =>
-  useChange((id: number) => api<void>(`/contacts/${id}`, "DELETE"), (id) => [keys.contact(id), keys.timeline("contact", id)]);
+  useChange(
+    (id: number) => api<void>(`/contacts/${id}`, "DELETE"),
+    (id) => [keys.contact(id), keys.timeline("contact", id)],
+  );
 
 export const useAddDeal = () => useChange((body: DealInput) => api<DealDetail>("/deals", "POST", body));
-export const useChangeDeal = () => useChange(({ id, body }: { id: number; body: DealInput }) => api<DealDetail>(`/deals/${id}`, "PATCH", body));
-export const useDeleteDeal = () => useChange((id: number) => api<void>(`/deals/${id}`, "DELETE"), (id) => [keys.deal(id), keys.timeline("deal", id)]);
+export const useChangeDeal = () =>
+  useChange(({ id, body }: { id: number; body: DealInput }) => api<DealDetail>(`/deals/${id}`, "PATCH", body));
+export const useDeleteDeal = () =>
+  useChange(
+    (id: number) => api<void>(`/deals/${id}`, "DELETE"),
+    (id) => [keys.deal(id), keys.timeline("deal", id)],
+  );
 
 export const useLogActivity = () => useChange((body: ActivityInput) => api<Activity>("/activities", "POST", body));
-export const useChangeActivity = () => useChange(({ id, body }: { id: number; body: ActivityInput }) => api<Activity>(`/activities/${id}`, "PATCH", body));
+export const useChangeActivity = () =>
+  useChange(({ id, body }: { id: number; body: ActivityInput }) => api<Activity>(`/activities/${id}`, "PATCH", body));
 export const useDeleteActivity = () => useChange((id: number) => api<void>(`/activities/${id}`, "DELETE"));
 
 export function moveDeal(id: number, body: MoveInput) {

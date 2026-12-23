@@ -1,7 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-FRAMING = {"x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'", "x-content-type-options": "nosniff"}
+FRAMING = {
+    "x-frame-options": "DENY",
+    "content-security-policy": "frame-ancestors 'none'",
+    "x-content-type-options": "nosniff",
+}
 
 
 @pytest.mark.parametrize("host", ["evil.example", "evil.example:8000", "localhost.evil.example", "192.168.1.20:8000"])
@@ -29,7 +33,10 @@ def test_change_without_origin_is_refused(client: TestClient) -> None:
 
 
 def test_change_from_127_is_allowed(client: TestClient) -> None:
-    assert client.post("/api/organizations", json={"name": "A"}, headers={"Origin": "http://127.0.0.1:5173"}).status_code == 201
+    assert (
+        client.post("/api/organizations", json={"name": "A"}, headers={"Origin": "http://127.0.0.1:5173"}).status_code
+        == 201
+    )
 
 
 def test_change_that_isnt_json_is_refused(client: TestClient) -> None:
@@ -37,13 +44,17 @@ def test_change_that_isnt_json_is_refused(client: TestClient) -> None:
     assert reply.status_code == 403
     reply = client.post("/api/organizations", data={"name": "A"})
     assert reply.status_code == 403
-    reply = client.patch("/api/organizations/1", content=b"name=A", headers={"Content-Type": "application/x-www-form-urlencoded"})
+    reply = client.patch(
+        "/api/organizations/1", content=b"name=A", headers={"Content-Type": "application/x-www-form-urlencoded"}
+    )
     assert reply.status_code == 403
 
 
-def test_delete_needs_the_origin_too(client: TestClient, make_org) -> None:  # noqa: ANN001
+def test_delete_needs_the_origin_too(client: TestClient, make_org) -> None:
     org = make_org()
-    assert client.delete(f"/api/organizations/{org['id']}", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert (
+        client.delete(f"/api/organizations/{org['id']}", headers={"Origin": "https://evil.example"}).status_code == 403
+    )
     assert client.delete(f"/api/organizations/{org['id']}").status_code == 204
 
 

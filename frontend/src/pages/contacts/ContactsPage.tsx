@@ -23,7 +23,10 @@ const COLUMNS: Column<Contact>[] = [
     value: (c) => c.organization_name,
     cell: (c) =>
       c.organization_id ? (
-        <Link to={`/organizations/${c.organization_id}`} className="underline-offset-2 hover:text-green-text hover:underline">
+        <Link
+          to={`/organizations/${c.organization_id}`}
+          className="underline-offset-2 hover:text-green-text hover:underline"
+        >
           {c.organization_name}
         </Link>
       ) : (
@@ -32,7 +35,13 @@ const COLUMNS: Column<Contact>[] = [
   },
   { id: "email", header: "Email", value: (c) => c.email },
   { id: "phone", header: "Phone", value: (c) => c.phone, className: "num text-[13.5px] whitespace-nowrap" },
-  { id: "status", header: "Status", value: (c) => ["lead", "qualified", "customer"].indexOf(c.status), kind: "number", cell: (c) => <StatusBadge status={c.status} /> },
+  {
+    id: "status",
+    header: "Status",
+    value: (c) => ["lead", "qualified", "customer"].indexOf(c.status),
+    kind: "number",
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
 ];
 const searchable = (c: Contact) => [c.name, c.job_title, c.organization_name, c.email, c.phone];
 const rowLink = (c: Contact) => `/contacts/${c.id}`;
@@ -94,7 +103,13 @@ export function ContactsPage() {
           />
         </Panel>
       )}
-      {editing ? <ContactDialog open onOpenChange={(open) => !open && setEditing(null)} contact={editing === "new" ? undefined : editing} /> : null}
+      {editing ? (
+        <ContactDialog
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          contact={editing === "new" ? undefined : editing}
+        />
+      ) : null}
       {deleting ? (
         <ConfirmDelete
           open

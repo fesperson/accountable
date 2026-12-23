@@ -104,7 +104,7 @@ def normalize_website(raw: str | None) -> str | None:
     try:
         parts = urlsplit(url)
         host = parts.hostname or ""
-        parts.port  # raises ValueError for a bad port
+        _ = parts.port  # read only because it raises ValueError for a bad port
     except ValueError:
         raise ValueError("Enter a valid web address, such as example.com.") from None
     if parts.scheme.lower() not in ("http", "https") or not _HOST.match(host):
