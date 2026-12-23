@@ -44,6 +44,6 @@ No function may have a cyclomatic complexity over 15. Fix what a check finds in 
 
 New tests go in the folders above so that `npm test` picks them up.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work. It's a record of the work, so it never stands in for the spec: if you build something `docs/spec.md` doesn't describe, such as a color, a header or a message, add it to `docs/spec.md` in the same change
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`

@@ -95,6 +95,7 @@ const LIGHT: Colors = {
   "raspberry-text": "#c2224a",
   "marigold-text": "#8a5a00",
   "coral-text": "#a8452a",
+  "status-lead": "#f0f4f5",
   "status-qualified": "color-mix(in srgb, var(--color-marigold) 22%, white)",
   "status-customer": "color-mix(in srgb, var(--color-green) 18%, white)",
   "error-box": "color-mix(in srgb, var(--color-raspberry) 10%, white)",
@@ -179,7 +180,7 @@ describe("stage colors", () => {
 /** Every text token, with the backgrounds it's used on. */
 const TEXT_ON: [text: string, backgrounds: string[]][] = [
   ["ink", ["panel", "light", "page", "add", "list", "list-active", "selected", "row-hover", "drop"]],
-  ["soft", ["panel", "light", "page", "list", "list-active", "row-hover"]],
+  ["soft", ["panel", "light", "page", "list", "list-active", "row-hover", "status-lead"]],
   ["green-text", ["panel", "light", "list", "list-active", "row-hover", "status-customer"]],
   ["cerulean-text", ["panel", "light"]],
   ["raspberry-text", ["panel", "light", "row-hover", "error-box", "delete-hover"]],
@@ -206,6 +207,32 @@ describe.each(MODES)("contrast in %s mode", (mode) => {
   test("the band's own figures from the spec", () => {
     expect(contrast(color(mode, "mist"), color(mode, "midnight"))).toBeCloseTo(8.3, 0);
     expect(contrast(color(mode, "green"), color(mode, "midnight"))).toBeCloseTo(6.4, 0);
+  });
+});
+
+/**
+ * Surfaces seen side by side, which must not blend into each other. The ones left out have something else that
+ * sets them apart in light mode, such as a shadow. When a badge or panel appears somewhere new, add the pair here.
+ */
+const SIDE_BY_SIDE: [surface: string, around: string[]][] = [
+  ["panel", ["page", "midnight"]],
+  ["drop", ["page"]],
+  ["light", ["panel"]],
+  ["add", ["panel"]],
+  ["selected", ["light"]],
+  ["list-active", ["list"]],
+  ["status-lead", ["panel", "midnight"]],
+  ["status-qualified", ["panel", "midnight"]],
+  ["status-customer", ["panel", "midnight"]],
+  ["message", ["panel", "page"]],
+  ["stage-icon", ["panel"]],
+];
+
+describe.each(MODES)("surfaces in %s mode", (mode) => {
+  const pairs = SIDE_BY_SIDE.flatMap(([surface, around]) => around.map((other) => [surface, other]));
+  // 1.1:1 is about as faint as the design goes: light mode's cards on their white column are 1.11:1
+  test.each(pairs)("%s stands out from %s", (surface, other) => {
+    expect(contrast(color(mode, surface), color(mode, other))).toBeGreaterThanOrEqual(1.1);
   });
 });
 

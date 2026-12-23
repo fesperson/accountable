@@ -263,8 +263,11 @@ Everything else has a color for each mode:
 |---|---|---|
 | Page below the band | Pale Sea Mist `#E6ECED` | `#04232E` |
 | Panels, board columns, dialogs and text boxes | White | Black |
-| Deal cards on the board, Done buttons, activity icons | Light `#F0F4F5` | `#0E3542` |
+| Deal cards on the board, Done buttons, note, call and email icons | Light `#F0F4F5` | `#0E3542` |
 | Add deal buttons | `#E1E9EB` | `#174857` |
+| Board column a card is held over | `#F7F9FA` | `#174857` |
+| Lead badge | Light `#F0F4F5` with gray text | `#174857` with gray text |
+| Stage change icon in a timeline | White on Midnight | Midnight on Sea Mist |
 | Text, and secondary text | Midnight `#073B4C`, gray `#47656F` | Sea Mist `#CDD8DB`, gray `#9DB2B9` |
 | Main button | Sea Green `#06D6A0` with Midnight text | The same |
 | Links and small green text | Dark green `#067A5C` | Light green `#5FE6C0` |
@@ -310,7 +313,7 @@ Apart from Negotiation's darker shade and Won in dark mode, a stage has the same
 The colors here are light mode's, unless they say otherwise. Dark mode uses the matching color from the tables above.
 
 - Panels, including the board's columns, are white with rounded corners and no outline. They sit on the pale Sea Mist page, with a very soft shadow: `0 1px 3px rgba(7,59,76,.08), 0 6px 20px rgba(7,59,76,.07)`. In dark mode they have no shadow, because it wouldn't show.
-- Deal cards are `#F0F4F5` with rounded corners, no outline and no shadow. They're centered in their column, 8 pixels from each side. A visible scrollbar takes the same space on both sides, so they stay centered.
+- Deal cards are `#F0F4F5` with rounded corners, no outline and no shadow. They're centered in their column, 8 pixels from each side. A visible scrollbar takes the same space on both sides, so they stay centered. A card being dragged has a shadow and a faint Midnight ring. In dark mode the ring is Sea Mist, because the shadow barely shows.
 - A board column's heading is filled with its stage's color, with Midnight text on New, Qualified and Proposal and white text on the others. In dark mode, Won's heading is Sea Mist with Midnight text. Negotiation's heading uses dark Cerulean `#0E7090`, because its text is small.
 - The "+ Add deal" button under each heading is `#E1E9EB` with Midnight text and turns Sea Green on hover, with Midnight text in both modes. It's centered in the column and exactly as wide as the cards, with no shadow.
 - There are no stripes along one edge of a panel or card, and no line across the top of the page. The band is a solid block, not a line. A late card has a badge and a Raspberry date.
@@ -541,7 +544,7 @@ Other programs running on the same computer can still reach the app. Closing tha
 `npm run check` runs `npm test` after the formatting, lint, type and secret checks (`AGENTS.md` lists them). Unit tests must cover at least 80% of the backend and of the frontend. A git hook runs the checks, without the tests, before each commit, and Claude Code's hooks run `npm run check:quick` when it finishes a turn and keep it from editing `.env`.
 
 - **pytest:** every rule in sections 2, 6 and 8, the dashboard's figures against a small set of data worked out by hand, the delete rules, and the sample data.
-- **Vitest:** the board's figures, formats, search and sorting, the forms and what they send, each page with a pretend server, and the contrast of the text colors in both modes.
+- **Vitest:** the board's figures, formats, search and sorting, the forms and what they send, each page with a pretend server, and, in both modes, the contrast of the text colors and of surfaces that sit side by side.
 - **Playwright, in Chrome:** the journeys below, with the test failing on any browser console error.
 
 `npm run test:speed` is separate: it times the app with 500 of each record against S1 and S2, in a database of its own.

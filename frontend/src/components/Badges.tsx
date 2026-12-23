@@ -30,7 +30,7 @@ export function LateBadge({ className }: { className?: string }) {
 }
 
 const STATUS_STYLE: Record<ContactStatus, string> = {
-  lead: "bg-light text-soft",
+  lead: "bg-status-lead text-soft",
   qualified: "bg-status-qualified text-marigold-text",
   customer: "bg-status-customer text-green-text",
 };

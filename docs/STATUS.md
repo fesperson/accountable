@@ -26,7 +26,7 @@ The MVP is built, following `docs/changes/mvp/plan.md`. Every automated check in
 | `npm run test:speed` | Seeds about 500 of each record into `data/speed.db` and times each screen, search, sort and a drop |
 | `npm run audit` | Checks the npm and Python libraries for known problems of high severity or above |
 
-`seed` and `empty` work while the app runs; refresh the page afterwards. `npx playwright test e2e/screens.spec.ts` saves screenshots of the dashboard and pipeline at 1280 and 1440 wide in `test-results/screens/`, for comparing with `docs/mockups/2-midnight-final-*.png`.
+`seed` and `empty` work while the app runs; refresh the page afterwards. `npx playwright test e2e/screens.spec.ts` saves screenshots of the dashboard and pipeline in both modes, at 1280 and 1440 wide, in `test-results/screens/`. Compare the light ones with `docs/mockups/2-midnight-final-*.png`.
 
 ## Build progress
 
@@ -127,4 +127,12 @@ A second pass over these fixes against `docs/REVIEW.md` found nothing Important.
 - `data-theme="dark"` on `<html>` swaps the color tokens in `index.css`. A script in `index.html` sets it before anything is drawn, and `lib/theme.ts` changes it when the button (`components/ThemeToggle.tsx`) is used.
 - Colors that did two jobs are now separate tokens, such as `panel` for a white surface and `white` for text on dark colors, or `raspberry-text` and the `raspberry-dark` fill. No component writes a color itself, and `theme.test.ts` checks that. It also checks every light value, and the contrast of text in both modes.
 - Light mode was compared with screenshots from before the change, at 1280 and 1440 wide. With the button hidden, the pages checked were identical.
-- Choices the spec leaves open: in dark mode a card being dragged has a Sea Mist ring, because its shadow barely shows, and a stage change's icon is Midnight on Sea Mist, like the messages.
+
+### After the review
+
+The review found nothing Important. Following `docs/IMPROVE.md`, two of its findings were mistakes made before:
+
+- **Colors too close to tell apart**, as in C12 and C13. In dark mode, a column with a card held over it blended into the page, and the Lead badge blended into the band. Both are `#174857` now. `theme.test.ts` checks surfaces that sit side by side in both modes, and failed on the old colors.
+- **Choices written here but not in the spec**, as with the MVP's `Referrer-Policy` header. The dragged card's ring and the stage change icon are now in spec section 4, and `AGENTS.md` says to put such choices there.
+
+Not changed: `--color-cerulean-text` and `--color-coral-text` are in the spec, but no component uses them yet.

@@ -56,6 +56,7 @@
   --color-coral-text: #a8452a;
 
   /* Pale backgrounds */
+  --color-status-lead: #f0f4f5;
   --color-status-qualified: color-mix(in srgb, var(--color-marigold) 22%, white);
   --color-status-customer: color-mix(in srgb, var(--color-green) 18%, white);
   --color-error-box: color-mix(in srgb, var(--color-raspberry) 10%, white);
@@ -116,7 +117,7 @@
   --color-list-active: #174857;
   --color-selected: #174857;
   --color-row-hover: #08222a;
-  --color-drop: #08222a;
+  --color-drop: #174857; /* lighter than the page and the cards, so the column and its cards both show */
   --color-line: #1f4f5f;
   --color-scrollbar: #2f5a68;
 
@@ -130,6 +131,7 @@
   --color-coral-text: #faa88f;
 
   /* Dark tinted backgrounds, a little stronger than light mode's so they show on black */
+  --color-status-lead: #174857; /* lighter than a card, so it also shows on the Midnight band */
   --color-status-qualified: color-mix(in srgb, var(--color-marigold) 22%, black);
   --color-status-customer: color-mix(in srgb, var(--color-green) 22%, black);
   --color-error-box: color-mix(in srgb, var(--color-raspberry) 22%, black);
